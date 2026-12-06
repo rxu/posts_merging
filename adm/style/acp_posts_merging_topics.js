@@ -44,8 +44,6 @@
 	TopicPicker.prototype.init = function() {
 		var self = this;
 
-		this.$container.addClass('postsmerging-topics-js');
-
 		this.$add.on('click', function(event) {
 			event.preventDefault();
 			self.lookup();
@@ -74,6 +72,7 @@
 		});
 
 		this.sync();
+		this.$container.addClass('postsmerging-topics-js');
 	};
 
 	TopicPicker.prototype.lookup = function() {
