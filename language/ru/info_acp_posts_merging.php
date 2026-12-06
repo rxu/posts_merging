@@ -35,6 +35,7 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, [
 	'ACP_POSTS_MERGING'				=> 'Склеивание сообщений',
+	'ACP_POSTS_MERGING_SETTINGS'	=> 'Склеивание сообщений',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Здесь можно настроить параметры расширения для склеивания сообщений.',
 	'ACP_POSTS_MERGING_SEPARATOR_PREVIEW'	=> 'Предпросмотр разделителя',
 	'MERGE_INTERVAL'				=> 'Интервал склеивания сообщений',

@@ -40,7 +40,7 @@ class posts_merging_module
 		/** @var string $phpbb_root_path */
 		$phpbb_root_path = $phpbb_container->getParameter('core.root_path');
 
-		$this->page_title = 'ACP_POSTS_MERGING';
+		$this->page_title = 'ACP_POSTS_MERGING_SETTINGS';
 		$this->tpl_name = 'acp_posts_merging';
 
 		$submit = $request->is_set_post('submit');
@@ -49,12 +49,12 @@ class posts_merging_module
 		add_form_key('config_posts_merging');
 
 		$display_vars = [
-			'title'	=> 'ACP_POSTS_MERGING',
+			'title'	=> 'ACP_POSTS_MERGING_SETTINGS',
 			'vars'	=> [
 				'legend1'	=> 'GENERAL_OPTIONS',
-					'merge_interval'	=> ['lang' => 'MERGE_INTERVAL', 'validate' => 'int:0', 'type' => 'number:0:9999', 'explain' => true, 'append' => ' ' . $language->lang('HOURS')],
-					'merge_no_forums'	=> ['lang' => 'MERGE_NO_FORUMS', 'validate' => 'string', 'type' => 'custom', 'method' => 'select_merge_no_forums', 'explain' => true],
-					'merge_no_topics'	=> ['lang' => 'MERGE_NO_TOPICS', 'validate' => 'string', 'type' => 'text:5:255', 'explain' => true],
+					'postsmerging_interval'			=> ['lang' => 'MERGE_INTERVAL', 'validate' => 'int:0', 'type' => 'number:0:9999', 'explain' => true, 'append' => ' ' . $language->lang('HOURS')],
+					'postsmerging_excluded_forums'	=> ['lang' => 'MERGE_NO_FORUMS', 'validate' => 'string', 'type' => 'custom', 'method' => 'select_merge_no_forums', 'explain' => true],
+					'postsmerging_excluded_topics'	=> ['lang' => 'MERGE_NO_TOPICS', 'validate' => 'string', 'type' => 'text:5:255', 'explain' => true],
 				'legend2'	=> 'MERGE_SEPARATOR',
 			],
 		];
@@ -67,8 +67,8 @@ class posts_merging_module
 
 		$this->new_config = $config;
 		$cfg_array = $request->is_set('config') ? $request->variable('config', ['' => ''], true) : $this->new_config;
-		$cfg_array['merge_no_forums'] = ($submit || $preview) ? implode(',', $request->variable('merge_no_forums', ['' => ''])) : $cfg_array['merge_no_forums'];
-		$posts_merging_separator_text = $request->variable('posts_merging_separator_text', '', true);
+		$cfg_array['postsmerging_excluded_forums'] = ($submit || $preview) ? implode(',', $request->variable('postsmerging_excluded_forums', ['' => ''])) : $cfg_array['postsmerging_excluded_forums'];
+		$posts_merging_separator_text = $request->variable('postsmerging_separator_text', '', true);
 		$error = [];
 
 		// We validate the complete config if wished
@@ -82,6 +82,10 @@ class posts_merging_module
 		// Do not write values if there is an error
 		if (count($error))
 		{
+			$template->assign_vars([
+				'S_ERROR'	=> true,
+				'ERROR_MSG'	=> implode('<br />', $error),
+			]);
 			$submit = false;
 		}
 
@@ -103,7 +107,7 @@ class posts_merging_module
 
 		if ($submit)
 		{
-			$config_text->set('posts_merging_separator_text', $posts_merging_separator_text);
+			$config_text->set('postsmerging_separator_text', $posts_merging_separator_text);
 
 			trigger_error($language->lang('CONFIG_UPDATED') . adm_back_link($this->u_action));
 		}
@@ -156,7 +160,7 @@ class posts_merging_module
 			unset($display_vars['vars'][$config_key]);
 		}
 
-		$posts_merging_separator_text = ($posts_merging_separator_text) ?: $config_text->get('posts_merging_separator_text');
+		$posts_merging_separator_text = ($posts_merging_separator_text) ?: $config_text->get('postsmerging_separator_text');
 
 		/*
 		* Constant merge separator preview
@@ -223,19 +227,14 @@ class posts_merging_module
 
 	function select_merge_no_forums($value, $key)
 	{
-		global $phpbb_container;
-
-		/** @var \phpbb\config\config $config */
-		$config = $phpbb_container->get('config');
-
-		$merge_no_forums = explode(',', $config['merge_no_forums']);
+		$merge_no_forums = array_filter(array_map('intval', explode(',', (string) $value)));
 		$forum_list = make_forum_select(false, false, true, true, true, false, true);
 
 		// Build forum options
 		$s_forum_options = '<select id="' . $key . '" name="' . $key . '[]" multiple="multiple">';
 		foreach ($forum_list as $f_id => $f_row)
 		{
-			$f_row['selected'] = in_array($f_id, $merge_no_forums);
+			$f_row['selected'] = in_array((int) $f_id, $merge_no_forums, true);
 
 			$s_forum_options .= '<option value="' . $f_id . '"' . (($f_row['selected']) ? ' selected="selected"' : '') . (($f_row['disabled']) ? ' disabled="disabled" class="disabled-option"' : '') . '>' . $f_row['padding'] . $f_row['forum_name'] . '</option>';
 		}

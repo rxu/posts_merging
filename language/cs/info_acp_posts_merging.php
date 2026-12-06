@@ -35,6 +35,7 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, [
 	'ACP_POSTS_MERGING'				=> 'Slučování příspěvků',
+	'ACP_POSTS_MERGING_SETTINGS'	=> 'Slučování příspěvků',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Zde můžete zvolit nastavení rozšíření Slučování příspěvků.',
 	'ACP_POSTS_MERGING_SEPARATOR_PREVIEW'	=> 'Náhled oddělovače',
 	'MERGE_INTERVAL'				=> 'Interval pro sloučení',

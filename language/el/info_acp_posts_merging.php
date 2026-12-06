@@ -37,6 +37,7 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, [
 	'ACP_POSTS_MERGING'				=> 'Συγχώνευση Δημοσιεύσεων',
+	'ACP_POSTS_MERGING_SETTINGS'	=> 'Συγχώνευση Δημοσιεύσεων',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Εδώ μπορείτε να ρυθμίσετε την επέκταση "Συγχώνευση Δημοσιεύσεων".',
 	'ACP_POSTS_MERGING_SEPARATOR_PREVIEW'	=> 'Separator preview',
 	'MERGE_INTERVAL'				=> 'Χρονικό διάστημα συγχώνευσης δημοσιεύσεων',

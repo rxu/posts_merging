@@ -38,6 +38,6 @@ if (empty($lang) || !is_array($lang))
 //
 
 $lang = array_merge($lang, [
-	'ACL_U_POSTSMERGING'			=> 'Lze slučovat příspěvky',
-	'ACL_U_POSTSMERGING_IGNORE'		=> 'Lze zamezit slučování příspěvků<br /><em>Uživatelé s tímto oprávněním mohou používat volbu „Neslučovat s předchozím příspěvkem“.</em>',
+	'ACL_U_POSTS_MERGING'			=> 'Lze slučovat příspěvky',
+	'ACL_U_POSTS_MERGING_IGNORE'		=> 'Lze zamezit slučování příspěvků<br /><em>Uživatelé s tímto oprávněním mohou používat volbu „Neslučovat s předchozím příspěvkem“.</em>',
 ]);

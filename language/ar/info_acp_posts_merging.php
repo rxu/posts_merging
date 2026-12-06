@@ -36,6 +36,7 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, [
 	'ACP_POSTS_MERGING'				=> 'دمج المشاركات ',
+	'ACP_POSTS_MERGING_SETTINGS'	=> 'دمج المشاركات ',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'من هنا تستطيع ضبط الإعدادات لهذه الإضافة.',
 	'ACP_POSTS_MERGING_SEPARATOR_PREVIEW'	=> 'استعراض ',
 	'MERGE_INTERVAL'				=> 'الفترة ',

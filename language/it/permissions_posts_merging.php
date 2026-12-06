@@ -38,6 +38,6 @@ if (empty($lang) || !is_array($lang))
 //
 
 $lang = array_merge($lang, [
-	'ACL_U_POSTSMERGING'			=> 'Può usare l’unione dei messaggi',
-	'ACL_U_POSTSMERGING_IGNORE'		=> 'Può evitare l’unione dei messaggi<br /><em>Gli utenti con questo permesso potranno far uso dell’opzione “Non unire al messaggio precedente”.</em>',
+	'ACL_U_POSTS_MERGING'			=> 'Può usare l’unione dei messaggi',
+	'ACL_U_POSTS_MERGING_IGNORE'		=> 'Può evitare l’unione dei messaggi<br /><em>Gli utenti con questo permesso potranno far uso dell’opzione “Non unire al messaggio precedente”.</em>',
 ]);

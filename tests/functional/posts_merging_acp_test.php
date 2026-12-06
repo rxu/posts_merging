@@ -52,7 +52,7 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$this->assertContainsLang('ACP_POSTS_MERGING_EXPLAIN', $crawler->filter('div[class="main"] > p')->text());
 
 		$form = $crawler->selectButton('Preview')->form([
-			'posts_merging_separator_text' => 'Merged after the time: {TIME}',
+			'postsmerging_separator_text' => 'Merged after the time: {TIME}',
 		]);
 		$crawler = self::submit($form);
 		$this->assertStringContainsString('Merged after the time: 3 hours 17 minutes 56 seconds', $crawler->filter('fieldset > fieldset > p')->text());
@@ -66,7 +66,7 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 
 		// Revert separator back to default {L_MERGE_SEPARATOR}
 		$form = $crawler->selectButton('Submit')->form([
-			'posts_merging_separator_text' => '{L_MERGE_SEPARATOR}',
+			'postsmerging_separator_text' => '{L_MERGE_SEPARATOR}',
 		]);
 		$crawler = self::submit($form);
 		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());

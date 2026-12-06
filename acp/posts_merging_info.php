@@ -16,10 +16,10 @@ class posts_merging_info
 	{
 		return [
 			'filename'	=> '\rxu\postsmerging\acp\posts_merging_module',
-			'title'		=> 'ACP_POSTS_MERGING',
-			'version'	=> '3.0.0',
+			'title'		=> 'ACP_POSTS_MERGING_SETTINGS',
+			'version'	=> '3.0.1',
 			'modes'		=> [
-				'config_posts_merging'	=> ['title' => 'ACP_POSTS_MERGING', 'auth' => 'ext_rxu/postsmerging && acl_a_board', 'cat' => ['ACP_POSTS_MERGING']],
+				'config_posts_merging'	=> ['title' => 'ACP_POSTS_MERGING_SETTINGS', 'auth' => 'ext_rxu/postsmerging && acl_a_board', 'cat' => ['ACP_POSTS_MERGING_SETTINGS']],
 			],
 		];
 	}

@@ -3,8 +3,8 @@
     "type": "phpbb-extension",
     "description": "Adds an option to merge current post with previous if the former one is by same author.",
     "homepage": "http://www.phpbbguru.net",
-    "version": "3.0.0-dev",
-    "time": "2020-05-20",
+    "version": "3.0.1-dev",
+    "time": "2026-12-06",
     "license": "GPL-2.0-only",
     "authors": [
         {
@@ -14,15 +14,12 @@
         }
     ],
     "require": {
-        "php": ">=5.4.0"
+        "php": "^7.2 || ^8.0"
     },
-   "require-dev": {
-      "phing/phing": "2.4.*"
-   },
     "extra": {
         "display-name": "Posts merging",
         "soft-require": {
-           "phpbb/phpbb": ">=3.2.0"
+           "phpbb/phpbb": ">=3.3.0"
         },
         "version-check": {
             "host": "rxu.github.io",

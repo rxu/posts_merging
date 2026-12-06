@@ -77,8 +77,8 @@ class helper
 	 */
 	public function excluded_from_merge($data)
 	{
-		return (in_array($data['forum_id'], explode(',', $this->config['merge_no_forums']))
-			|| in_array($data['topic_id'], explode(',', $this->config['merge_no_topics'])));
+		return (in_array($data['forum_id'], explode(',', $this->config['postsmerging_excluded_forums']))
+			|| in_array($data['topic_id'], explode(',', $this->config['postsmerging_excluded_topics'])));
 	}
 
 	/**

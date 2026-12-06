@@ -120,7 +120,7 @@ class listener implements EventSubscriberInterface
 			$this->type_cast_helper = new \phpbb\request\type_cast_helper();
 		}
 
-		$this->merge_interval = intval($this->config['merge_interval']) * 3600;
+		$this->merge_interval = intval($this->config['postsmerging_interval']) * 3600;
 	}
 
 	static public function getSubscribedEvents()
@@ -161,9 +161,9 @@ class listener implements EventSubscriberInterface
 		// Preliminary checks if the post-based post merging option was checked,
 		// and user has permission for merging or ignoring merging
 		$do_not_merge_with_previous = $this->request->is_set_post('posts_merging_option')
-			&& $this->auth->acl_get('u_postsmerging') && $this->auth->acl_get('u_postsmerging_ignore');
+			&& $this->auth->acl_get('u_posts_merging') && $this->auth->acl_get('u_posts_merging_ignore');
 
-		if ($this->auth->acl_get('u_postsmerging') && !$do_not_merge_with_previous && !$this->helper->post_needs_approval($data)
+		if ($this->auth->acl_get('u_posts_merging') && !$do_not_merge_with_previous && !$this->helper->post_needs_approval($data)
 			&& in_array($mode, ['reply', 'quote']) && $this->merge_interval
 			&& !$this->helper->excluded_from_merge($data)
 		)
@@ -216,7 +216,7 @@ class listener implements EventSubscriberInterface
 			}
 
 			// Prepare message separator
-			$separator = (string) $this->config_text->get('posts_merging_separator_text');
+			$separator = (string) $this->config_text->get('postsmerging_separator_text');
 			$this->language->add_lang('posts_merging', 'rxu/postsmerging');
 
 			// Calculate the time interval
@@ -464,7 +464,7 @@ class listener implements EventSubscriberInterface
 		$topic_id = (isset($event['topic_id'])) ? (int) $event['topic_id'] : (int) $post_data['topic_id'];
 		$mode = (isset($event['mode'])) ? $event['mode'] : false;
 
-		if ($this->auth->acl_get('u_postsmerging') && $this->auth->acl_get('u_postsmerging_ignore')
+		if ($this->auth->acl_get('u_posts_merging') && $this->auth->acl_get('u_posts_merging_ignore')
 			&& $this->merge_interval && $this->user->data['is_registered'] && (!$mode || in_array($mode, ['reply', 'quote']))
 			&& (time() - (int) $post_data['topic_last_post_time']) < $this->merge_interval
 			&& !$this->helper->excluded_from_merge(['forum_id' => $forum_id, 'topic_id' => $topic_id])
@@ -488,8 +488,8 @@ class listener implements EventSubscriberInterface
 	public function add_permission($event)
 	{
 		$permissions = $event['permissions'];
-		$permissions['u_postsmerging'] = ['lang' => 'ACL_U_POSTSMERGING', 'cat' => 'post'];
-		$permissions['u_postsmerging_ignore'] = ['lang' => 'ACL_U_POSTSMERGING_IGNORE', 'cat' => 'post'];
+		$permissions['u_posts_merging'] = ['lang' => 'ACL_U_POSTS_MERGING', 'cat' => 'post'];
+		$permissions['u_posts_merging_ignore'] = ['lang' => 'ACL_U_POSTS_MERGING_IGNORE', 'cat' => 'post'];
 		$event['permissions'] = $permissions;
 	}
 }
