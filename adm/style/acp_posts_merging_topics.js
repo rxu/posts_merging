@@ -190,9 +190,10 @@
 			.prop('checked', true)
 			.appendTo($row);
 
+		$('<span>').addClass('postsmerging-topic-id').text('#' + id).appendTo($row);
 		$('<span>')
 			.addClass('postsmerging-topic-title')
-			.text(format(this.lang.topicNotFound, topicId))
+			.text(this.lang.topicNotFound)
 			.appendTo($row);
 
 		this.$list.append($row);

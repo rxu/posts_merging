@@ -623,9 +623,9 @@ class posts_merging_module
 		$html .= '>';
 
 		$html .= '<div class="postsmerging-topics-toolbar">';
-		$html .= '<input type="search" class="text postsmerging-topics-filter" placeholder="' . $this->escape($language->lang('MERGE_NO_TOPICS_FILTER')) . '" aria-label="' . $this->escape($language->lang('MERGE_NO_TOPICS_FILTER')) . '" /> ';
-		$html .= '<button type="button" class="button2 postsmerging-topics-select-all">' . $this->escape($language->lang('MERGE_NO_TOPICS_SELECT_ALL')) . '</button> ';
-		$html .= '<button type="button" class="button2 postsmerging-topics-deselect-all">' . $this->escape($language->lang('MERGE_NO_TOPICS_DESELECT_ALL')) . '</button>';
+		$html .= '<input type="text" class="text postsmerging-topics-filter" placeholder="' . $this->escape($language->lang('MERGE_NO_TOPICS_FILTER')) . '" aria-label="' . $this->escape($language->lang('MERGE_NO_TOPICS_FILTER')) . '" /> ';
+		$html .= '<input type="button" class="button2 postsmerging-topics-select-all" value="' . $this->escape($language->lang('MERGE_NO_TOPICS_SELECT_ALL')) . '" /> ';
+		$html .= '<input type="button" class="button2 postsmerging-topics-deselect-all" value="' . $this->escape($language->lang('MERGE_NO_TOPICS_DESELECT_ALL')) . '" />';
 		$html .= '</div>';
 
 		$html .= '<div class="postsmerging-topics-list">';
@@ -640,10 +640,10 @@ class posts_merging_module
 
 			$html .= '<label class="postsmerging-topic-row' . ($is_approved ? '' : ' postsmerging-topic-missing') . '" data-topic-id="' . (int) $topic_id . '">';
 			$html .= '<input type="checkbox" class="postsmerging-topic-checkbox" value="' . (int) $topic_id . '" checked="checked" />';
+			$html .= '<span class="postsmerging-topic-id">#' . (int) $topic_id . '</span>';
 
 			if ($is_approved)
 			{
-				$html .= '<span class="postsmerging-topic-id">#' . (int) $topic_id . '</span>';
 				$html .= '<span class="postsmerging-topic-title">' . $this->escape($row['topic_title']) . '</span>';
 
 				if (!empty($row['forum_name']))
@@ -654,8 +654,8 @@ class posts_merging_module
 			else
 			{
 				$label = ($row === null)
-					? $language->lang('MERGE_NO_TOPICS_TOPIC_NOT_FOUND', $topic_id)
-					: $language->lang('MERGE_NO_TOPICS_TOPIC_UNAVAILABLE', $topic_id);
+					? $language->lang('MERGE_NO_TOPICS_TOPIC_NOT_FOUND')
+					: $language->lang('MERGE_NO_TOPICS_TOPIC_UNAVAILABLE');
 
 				$html .= '<span class="postsmerging-topic-title">' . $this->escape($label) . '</span>';
 			}
@@ -671,9 +671,9 @@ class posts_merging_module
 		}
 
 		$html .= '<div class="postsmerging-topics-search">';
-		$html .= '<label for="postsmerging_topic_id">' . $this->escape($language->lang('MERGE_NO_TOPICS_INPUT')) . '</label> ';
+		$html .= '<label for="postsmerging_topic_id">' . $this->escape($language->lang('MERGE_NO_TOPICS_INPUT')) . $this->escape($language->lang('COLON')) . '</label> ';
 		$html .= '<input type="text" id="postsmerging_topic_id" class="text postsmerging-topic-input" inputmode="numeric" autocomplete="off" /> ';
-		$html .= '<button type="button" class="button2 postsmerging-topic-add">' . $this->escape($language->lang('MERGE_NO_TOPICS_ADD')) . '</button>';
+		$html .= '<input type="button" class="button2 postsmerging-topic-add" value="' . $this->escape($language->lang('MERGE_NO_TOPICS_ADD')) . '" />';
 		$html .= '<div class="postsmerging-topic-feedback" aria-live="polite"></div>';
 		$html .= '</div>';
 
