@@ -158,6 +158,41 @@ class helper
 	}
 
 	/**
+	 * Parse post text for storage.
+	 *
+	 * This mirrors the regular posting flow and keeps the BBCode UID.
+	 * generate_text_for_storage() discards the UID because phpBB 3.3 stores
+	 * text as s9e XML and does not fill the legacy BBCode bitfield, while
+	 * core only strips formatting from search result snippets when the post
+	 * has a BBCode UID.
+	 *
+	 * @param string	$text				Post text in BBCode form
+	 * @param string	$bbcode_uid			BBCode UID
+	 * @param string	$bbcode_bitfield	BBCode bitfield
+	 * @param bool		$allow_bbcode		Whether BBCode is allowed
+	 * @param bool		$allow_urls			Whether URLs are allowed
+	 * @param bool		$allow_smilies		Whether smilies are allowed
+	 *
+	 * @return array Warning messages
+	 */
+	public function prepare_text_for_storage(&$text, &$bbcode_uid, &$bbcode_bitfield, $allow_bbcode, $allow_urls, $allow_smilies)
+	{
+		if (!class_exists('parse_message'))
+		{
+			include($this->phpbb_root_path . 'includes/message_parser.' . $this->php_ext);
+		}
+
+		$message_parser = new \parse_message($text);
+		$message_parser->parse($allow_bbcode, $allow_urls, $allow_smilies);
+
+		$text = $message_parser->message;
+		$bbcode_uid = $message_parser->bbcode_uid;
+		$bbcode_bitfield = $message_parser->bbcode_bitfield;
+
+		return $message_parser->warn_msg;
+	}
+
+	/**
 	 * Get time interval
 	 *
 	 * @param int	$old_time	Unix timestamp

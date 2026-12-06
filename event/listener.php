@@ -236,8 +236,14 @@ class listener implements EventSubscriberInterface
 			// Prepare post for submit.
 			// The merged message is stored as one post, so use the display
 			// options submitted with the new post for the whole message.
-			$options = '';
-			$warn_msg = generate_text_for_storage($merge_post_data['post_text'], $merge_post_data['bbcode_uid'], $merge_post_data['bbcode_bitfield'], $options, $data['enable_bbcode'], $data['enable_urls'], $data['enable_smilies']);
+			$warn_msg = $this->helper->prepare_text_for_storage(
+				$merge_post_data['post_text'],
+				$merge_post_data['bbcode_uid'],
+				$merge_post_data['bbcode_bitfield'],
+				$data['enable_bbcode'],
+				$data['enable_urls'],
+				$data['enable_smilies']
+			);
 
 			// If $warn_msg is not empty, the merged message does not conform some restrictions
 			// In this case we simply don't merge and return back to the function submit_post()

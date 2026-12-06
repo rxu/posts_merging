@@ -211,6 +211,25 @@ class posts_merging_test extends \phpbb_functional_test_case
 		$this->assertContains(gmdate(DATE_RFC3339, (int) $original_post['post_time']), $last_post_times);
 	}
 
+	public function test_merged_post_search_snippet_is_clean()
+	{
+		$keyword = 'mergesnippetkeyword';
+
+		$topic = $this->create_topic(2, 'Test searching merged posts', 'This is the first post.');
+		$this->reply_to_topic($topic['topic_id'], 'This merged reply contains [b]' . $keyword . '[/b] and must be searchable.');
+
+		$posts = $this->get_topic_posts($topic['topic_id']);
+		$this->assertCount(1, $posts);
+		$this->assertNotSame('', $posts[0]['bbcode_uid']);
+
+		$crawler = self::request('GET', "search.php?keywords={$keyword}&sr=posts&ch=60&sid={$this->sid}");
+		$content = $crawler->filter('.postbody .content')->text();
+
+		$this->assertStringContainsString($keyword, $content);
+		$this->assertStringNotContainsString('[b]', $content);
+		$this->assertStringNotContainsString('<r>', $content);
+	}
+
 	public function test_custom_separator_is_used()
 	{
 		$this->set_extension_config_text('postsmerging_separators', json_encode([
