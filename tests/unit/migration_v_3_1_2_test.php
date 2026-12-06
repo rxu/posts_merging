@@ -60,12 +60,6 @@ class migration_v_3_1_2_test extends \phpbb_database_test_case
 			$table_prefix
 		);
 
-		$container = $this->createMock(\Symfony\Component\DependencyInjection\ContainerInterface::class);
-		$container->method('get')
-			->with('config_text')
-			->willReturn($this->config_text);
-		$this->migration->setContainer($container);
-
 		$this->delete_keys();
 	}
 
@@ -76,45 +70,53 @@ class migration_v_3_1_2_test extends \phpbb_database_test_case
 		parent::tearDown();
 	}
 
-	public function test_move_topics_to_config_text()
+	public function test_update_data_adds_config_text_and_removes_config()
 	{
 		$this->config->set('postsmerging_excluded_topics', '10,11');
 
-		$this->assertTrue($this->migration->move_topics_to_config_text());
+		$steps = $this->migration->update_data();
+		$this->assertSame('config_text.add', $steps[0][0]);
+		$this->assertSame('config.remove', $steps[1][0]);
+
+		$this->apply_update_data();
+
 		$this->assertSame('10,11', $this->config_text->get('postsmerging_excluded_topics'));
 		$this->assertNull($this->get_config('postsmerging_excluded_topics'));
 	}
 
-	public function test_move_normalizes_default_zero()
+	public function test_update_data_normalizes_default_zero()
 	{
 		$this->config->set('postsmerging_excluded_topics', '0');
 
-		$this->assertTrue($this->migration->move_topics_to_config_text());
+		$this->apply_update_data();
+
 		$this->assertSame('', $this->config_text->get('postsmerging_excluded_topics'));
 		$this->assertNull($this->get_config('postsmerging_excluded_topics'));
 	}
 
-	public function test_move_does_not_overwrite_existing_config_text()
+	public function test_update_data_does_not_overwrite_existing_config_text()
 	{
 		$this->config->set('postsmerging_excluded_topics', '10,11');
 		$this->config_text->set('postsmerging_excluded_topics', '20,21');
 
-		$this->assertTrue($this->migration->move_topics_to_config_text());
+		$this->apply_update_data();
+
 		$this->assertSame('20,21', $this->config_text->get('postsmerging_excluded_topics'));
 		$this->assertNull($this->get_config('postsmerging_excluded_topics'));
 	}
 
-	public function test_restore_topics_to_config()
+	protected function apply_update_data()
 	{
-		$this->config_text->set('postsmerging_excluded_topics', '10,11');
+		$config_tool = new \phpbb\db\migration\tool\config($this->config);
+		$config_text_tool = new \phpbb\db\migration\tool\config_text($this->config_text);
 
-		$this->assertTrue($this->migration->restore_topics_to_config());
-		$this->assertSame('10,11', $this->get_config('postsmerging_excluded_topics'));
-		$this->assertNull($this->config_text->get('postsmerging_excluded_topics'));
+		foreach ($this->migration->update_data() as $step)
+		{
+			list($class, $method) = explode('.', $step[0], 2);
+			$tool = ($class === 'config') ? $config_tool : $config_text_tool;
 
-		// Restoring twice must not fail or create an empty config row.
-		$this->assertTrue($this->migration->restore_topics_to_config());
-		$this->assertSame('10,11', $this->get_config('postsmerging_excluded_topics'));
+			call_user_func_array([$tool, $method], $step[1]);
+		}
 	}
 
 	protected function delete_keys()

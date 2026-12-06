@@ -14,10 +14,9 @@ namespace rxu\postsmerging\migrations;
  * Move the excluded topics list from config to config_text.
  *
  * The value can exceed the varchar(255) limit of the config table, so it is
- * stored in config_text instead. The move is done through custom steps so the
- * value is still available on revert.
+ * stored in config_text instead. The old config row is removed afterwards.
  */
-class v_3_1_2 extends \phpbb\db\migration\container_aware_migration
+class v_3_1_2 extends \phpbb\db\migration\migration
 {
 	const CONFIG_KEY = 'postsmerging_excluded_topics';
 
@@ -28,66 +27,17 @@ class v_3_1_2 extends \phpbb\db\migration\container_aware_migration
 
 	public function update_data()
 	{
+		$value = isset($this->config[self::CONFIG_KEY]) ? (string) $this->config[self::CONFIG_KEY] : '';
+
+		// The default value added by v_3_0_1 is 0, which means "no topics".
+		if ($value === '0')
+		{
+			$value = '';
+		}
+
 		return [
-			['custom', [[$this, 'move_topics_to_config_text']]],
+			['config_text.add', [self::CONFIG_KEY, $value]],
+			['config.remove', [self::CONFIG_KEY]],
 		];
-	}
-
-	public function revert_data()
-	{
-		return [
-			['custom', [[$this, 'restore_topics_to_config']]],
-		];
-	}
-
-	/**
-	 * Copy the excluded topics list to config_text and remove the old config.
-	 *
-	 * @return bool
-	 */
-	public function move_topics_to_config_text()
-	{
-		$config_text = $this->container->get('config_text');
-
-		if ($config_text->get(self::CONFIG_KEY) === null)
-		{
-			$value = isset($this->config[self::CONFIG_KEY]) ? (string) $this->config[self::CONFIG_KEY] : '';
-
-			// The default value added by v_3_0_1 is 0, which means "no topics".
-			if ($value === '0')
-			{
-				$value = '';
-			}
-
-			$config_text->set(self::CONFIG_KEY, $value);
-		}
-
-		if (isset($this->config[self::CONFIG_KEY]))
-		{
-			$this->config->delete(self::CONFIG_KEY);
-		}
-
-		return true;
-	}
-
-	/**
-	 * Copy the excluded topics list back to config.
-	 *
-	 * @return bool
-	 */
-	public function restore_topics_to_config()
-	{
-		$config_text = $this->container->get('config_text');
-		$value = $config_text->get(self::CONFIG_KEY);
-
-		if ($value === null)
-		{
-			return true;
-		}
-
-		$this->config->set(self::CONFIG_KEY, $value);
-		$config_text->delete(self::CONFIG_KEY);
-
-		return true;
 	}
 }
