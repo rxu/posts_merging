@@ -33,15 +33,20 @@ class helper_test extends \phpbb_test_case
 	{
 		global $phpbb_root_path, $phpEx;
 
-		$config = new \phpbb\config\config(array_merge([
+		$config = array_merge([
 			'postsmerging_excluded_forums'	=> '',
 			'postsmerging_excluded_topics'	=> '',
-		], $config));
+		], $config);
+
+		$config_text = $this->createMock(\phpbb\config\db_text::class);
+		$config_text->method('get')
+			->with('postsmerging_excluded_topics')
+			->willReturn((string) $config['postsmerging_excluded_topics']);
 
 		$db = $db ?: $this->createMock(\phpbb\db\driver\driver_interface::class);
 		$auth = $auth ?: $this->createMock(\phpbb\auth\auth::class);
 
-		return new \rxu\postsmerging\core\helper($config, $db, $auth, $phpbb_root_path, $phpEx, 'phpbb_postsmerging');
+		return new \rxu\postsmerging\core\helper(new \phpbb\config\config($config), $config_text, $db, $auth, $phpbb_root_path, $phpEx, 'phpbb_postsmerging');
 	}
 
 	public function excluded_from_merge_data()

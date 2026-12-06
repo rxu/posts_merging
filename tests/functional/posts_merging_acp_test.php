@@ -32,7 +32,7 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$db = self::get_db();
 		$db->sql_query('UPDATE ' . CONFIG_TABLE . " SET config_value = '3' WHERE config_name = 'postsmerging_interval'");
 		$db->sql_query('UPDATE ' . CONFIG_TABLE . " SET config_value = '' WHERE config_name = 'postsmerging_excluded_forums'");
-		$db->sql_query('UPDATE ' . CONFIG_TABLE . " SET config_value = '' WHERE config_name = 'postsmerging_excluded_topics'");
+		$db->sql_query('UPDATE ' . CONFIG_TEXT_TABLE . " SET config_value = '' WHERE config_name = 'postsmerging_excluded_topics'");
 		$db->sql_query('UPDATE ' . CONFIG_TEXT_TABLE . " SET config_value = '{}' WHERE config_name = 'postsmerging_separators'");
 		$this->purge_cache();
 	}
@@ -50,6 +50,19 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$map = json_decode((string) $value, true);
 
 		return is_array($map) ? $map : [];
+	}
+
+	protected function get_config_text_value($name)
+	{
+		$db = self::get_db();
+		$sql = 'SELECT config_value
+			FROM ' . CONFIG_TEXT_TABLE . "
+			WHERE config_name = '" . $db->sql_escape($name) . "'";
+		$result = $db->sql_query_limit($sql, 1);
+		$value = $db->sql_fetchfield('config_value');
+		$db->sql_freeresult($result);
+
+		return ($value === false) ? null : (string) $value;
 	}
 
 	public function test_acp_module()
@@ -74,6 +87,36 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$form = $crawler->selectButton('Submit')->form();
 		$crawler = self::submit($form);
 		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
+	}
+
+	public function test_excluded_topics_widget()
+	{
+		$this->login();
+		$this->admin_login();
+
+		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging");
+
+		$this->assertCount(1, $crawler->filter('.postsmerging-topics'));
+		$this->assertCount(1, $crawler->filter('textarea[name="config[postsmerging_excluded_topics]"]'));
+		$this->assertCount(1, $crawler->filter('.postsmerging-topic-input'));
+	}
+
+	public function test_topic_lookup_endpoint()
+	{
+		$this->login();
+		$this->admin_login();
+
+		self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging&action=topic_lookup&topic_id=1");
+		$data = json_decode(self::$client->getResponse()->getContent(), true);
+
+		$this->assertTrue($data['success']);
+		$this->assertSame(1, $data['topic']['topic_id']);
+
+		self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging&action=topic_lookup&topic_id=999999");
+		$data = json_decode(self::$client->getResponse()->getContent(), true);
+
+		$this->assertFalse($data['success']);
+		$this->assertSame('not_found', $data['reason']);
 	}
 
 	public function test_separator_module()
@@ -178,7 +221,7 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$db = self::get_db();
 		$sql = 'SELECT config_name, config_value
 			FROM ' . CONFIG_TABLE . "
-			WHERE config_name IN ('postsmerging_interval', 'postsmerging_excluded_forums', 'postsmerging_excluded_topics')";
+			WHERE config_name IN ('postsmerging_interval', 'postsmerging_excluded_forums')";
 		$result = $db->sql_query($sql);
 		$config = $db->sql_fetchrowset($result);
 		$db->sql_freeresult($result);
@@ -186,7 +229,7 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$config = array_column($config, 'config_value', 'config_name');
 		$this->assertSame('5', $config['postsmerging_interval']);
 		$this->assertSame('2', $config['postsmerging_excluded_forums']);
-		$this->assertSame('10,11', $config['postsmerging_excluded_topics']);
+		$this->assertSame('10,11', $this->get_config_text_value('postsmerging_excluded_topics'));
 	}
 
 	public function test_invalid_excluded_topics_are_rejected()
@@ -196,13 +239,7 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 
 		$this->add_lang_ext('rxu/postsmerging', 'info_acp_posts_merging');
 
-		$db = self::get_db();
-		$sql = 'SELECT config_value
-			FROM ' . CONFIG_TABLE . "
-			WHERE config_name = 'postsmerging_excluded_topics'";
-		$result = $db->sql_query($sql);
-		$config_value = $db->sql_fetchfield('config_value');
-		$db->sql_freeresult($result);
+		$config_value = $this->get_config_text_value('postsmerging_excluded_topics');
 
 		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging");
 		$form = $crawler->selectButton('Submit')->form();
@@ -215,8 +252,6 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 
 		$this->assertContainsLang('MERGE_NO_TOPICS_INVALID', $crawler->filter('div[class="errorbox"]')->text());
 
-		$result = $db->sql_query($sql);
-		$this->assertSame($config_value, $db->sql_fetchfield('config_value'));
-		$db->sql_freeresult($result);
+		$this->assertSame($config_value, $this->get_config_text_value('postsmerging_excluded_topics'));
 	}
 }

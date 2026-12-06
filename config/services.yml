@@ -23,6 +23,7 @@ services:
         class: rxu\postsmerging\core\helper
         arguments:
             - '@config'
+            - '@config_text'
             - '@dbal.conn'
             - '@auth'
             - '%core.root_path%'

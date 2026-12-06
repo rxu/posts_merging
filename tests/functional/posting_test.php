@@ -39,7 +39,7 @@ class posts_merging_test extends \phpbb_functional_test_case
 	{
 		$this->set_extension_config('postsmerging_interval', '3', false);
 		$this->set_extension_config('postsmerging_excluded_forums', '', false);
-		$this->set_extension_config('postsmerging_excluded_topics', '', false);
+		$this->set_extension_config_text('postsmerging_excluded_topics', '', false);
 		$this->set_extension_config_text('postsmerging_separators', '{}', false);
 		$this->purge_cache();
 	}
@@ -298,7 +298,7 @@ class posts_merging_test extends \phpbb_functional_test_case
 	public function test_excluded_topic()
 	{
 		$topic = $this->create_topic(2, 'Test excluded topic', 'This is the first post.');
-		$this->set_extension_config('postsmerging_excluded_topics', (string) $topic['topic_id']);
+		$this->set_extension_config_text('postsmerging_excluded_topics', (string) $topic['topic_id']);
 
 		$this->reply_to_topic($topic['topic_id'], 'This reply must not be merged.');
 

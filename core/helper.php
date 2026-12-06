@@ -37,6 +37,7 @@ class helper
 	 * Constructor
 	 *
 	 * @param \phpbb\config\config              $config             Config object
+	 * @param \phpbb\config\db_text             $config_text        Config text object
 	 * @param \phpbb\db\driver\driver_interface $db                 DBAL object
 	 * @param \phpbb\auth\auth                  $auth               Auth object
 	 * @param string                            $phpbb_root_path    phpbb_root_path
@@ -45,6 +46,7 @@ class helper
 	 */
 	public function __construct(
 		\phpbb\config\config $config,
+		\phpbb\config\db_text $config_text,
 		\phpbb\db\driver\driver_interface $db,
 		\phpbb\auth\auth $auth,
 		$phpbb_root_path,
@@ -58,7 +60,7 @@ class helper
 		$this->php_ext = $php_ext;
 		$this->postsmerging_table = $postsmerging_table;
 		$this->excluded_forums = array_filter(array_map('intval', explode(',', (string) $config['postsmerging_excluded_forums'])));
-		$this->excluded_topics = array_filter(array_map('intval', explode(',', (string) $config['postsmerging_excluded_topics'])));
+		$this->excluded_topics = array_filter(array_map('intval', explode(',', (string) $config_text->get('postsmerging_excluded_topics'))));
 	}
 
 	/**
