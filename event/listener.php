@@ -305,7 +305,7 @@ class listener implements EventSubscriberInterface
 				'active'				=> true,
 				'post_id'				=> (int) $merge_post_data['post_id'],
 				'original_post_time'	=> (int) $merge_post_data['post_time'],
-				'has_original_time'		=> !is_null($merge_post_data['post_created']),
+				'has_original_time'		=> !empty($merge_post_data['post_created']),
 				'post_attachment'		=> ($total_attachments_count) ? 1 : 0,
 				'topic_attachment'		=> (int) $merge_post_data['topic_attachment'],
 				'current_time'			=> $current_time,
