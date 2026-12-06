@@ -17,7 +17,7 @@ namespace rxu\postsmerging\migrations;
  * stored in config_text instead. The move is done through custom steps so the
  * value is still available on revert.
  */
-class v_3_1_2 extends \phpbb\db\migration\migration
+class v_3_1_2 extends \phpbb\db\migration\container_aware_migration
 {
 	const CONFIG_KEY = 'postsmerging_excluded_topics';
 
@@ -47,7 +47,9 @@ class v_3_1_2 extends \phpbb\db\migration\migration
 	 */
 	public function move_topics_to_config_text()
 	{
-		if ($this->get_config_text(self::CONFIG_KEY) === null)
+		$config_text = $this->container->get('config_text');
+
+		if ($config_text->get(self::CONFIG_KEY) === null)
 		{
 			$value = isset($this->config[self::CONFIG_KEY]) ? (string) $this->config[self::CONFIG_KEY] : '';
 
@@ -57,7 +59,7 @@ class v_3_1_2 extends \phpbb\db\migration\migration
 				$value = '';
 			}
 
-			$this->set_config_text(self::CONFIG_KEY, $value);
+			$config_text->set(self::CONFIG_KEY, $value);
 		}
 
 		if (isset($this->config[self::CONFIG_KEY]))
@@ -75,77 +77,17 @@ class v_3_1_2 extends \phpbb\db\migration\migration
 	 */
 	public function restore_topics_to_config()
 	{
-		$value = $this->get_config_text(self::CONFIG_KEY);
+		$config_text = $this->container->get('config_text');
+		$value = $config_text->get(self::CONFIG_KEY);
+
 		if ($value === null)
 		{
 			return true;
 		}
 
 		$this->config->set(self::CONFIG_KEY, $value);
-		$this->delete_config_text(self::CONFIG_KEY);
+		$config_text->delete(self::CONFIG_KEY);
 
 		return true;
-	}
-
-	/**
-	 * Get a config_text value.
-	 *
-	 * @param string $name Config name
-	 *
-	 * @return string|null
-	 */
-	protected function get_config_text($name)
-	{
-		$sql = 'SELECT config_value
-			FROM ' . CONFIG_TEXT_TABLE . "
-			WHERE config_name = '" . $this->db->sql_escape($name) . "'";
-		$result = $this->db->sql_query_limit($sql, 1);
-		$value = $this->db->sql_fetchfield('config_value');
-		$this->db->sql_freeresult($result);
-
-		return ($value === false) ? null : (string) $value;
-	}
-
-	/**
-	 * Insert or update a config_text value.
-	 *
-	 * @param string $name  Config name
-	 * @param string $value Config value
-	 *
-	 * @return void
-	 */
-	protected function set_config_text($name, $value)
-	{
-		if ($this->get_config_text($name) === null)
-		{
-			$sql = 'INSERT INTO ' . CONFIG_TEXT_TABLE . ' ' . $this->db->sql_build_array('INSERT', [
-				'config_name'	=> $name,
-				'config_value'	=> $value,
-			]);
-		}
-		else
-		{
-			$sql = 'UPDATE ' . CONFIG_TEXT_TABLE . '
-				SET ' . $this->db->sql_build_array('UPDATE', [
-					'config_value'	=> $value,
-				]) . "
-				WHERE config_name = '" . $this->db->sql_escape($name) . "'";
-		}
-
-		$this->db->sql_query($sql);
-	}
-
-	/**
-	 * Delete a config_text value.
-	 *
-	 * @param string $name Config name
-	 *
-	 * @return void
-	 */
-	protected function delete_config_text($name)
-	{
-		$sql = 'DELETE FROM ' . CONFIG_TEXT_TABLE . "
-			WHERE config_name = '" . $this->db->sql_escape($name) . "'";
-		$this->db->sql_query($sql);
 	}
 }

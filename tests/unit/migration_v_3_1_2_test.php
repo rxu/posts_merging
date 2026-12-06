@@ -31,6 +31,9 @@ class migration_v_3_1_2_test extends \phpbb_database_test_case
 	/** @var \phpbb\config\db */
 	protected $config;
 
+	/** @var \phpbb\config\db_text */
+	protected $config_text;
+
 	/** @var \rxu\postsmerging\migrations\v_3_1_2 */
 	protected $migration;
 
@@ -47,6 +50,7 @@ class migration_v_3_1_2_test extends \phpbb_database_test_case
 		$this->db = $this->new_dbal();
 		$this->db_tools = (new \phpbb\db\tools\factory())->get($this->db);
 		$this->config = new \phpbb\config\db($this->db, new \phpbb\cache\driver\dummy(), CONFIG_TABLE);
+		$this->config_text = new \phpbb\config\db_text($this->db, CONFIG_TEXT_TABLE);
 		$this->migration = new \rxu\postsmerging\migrations\v_3_1_2(
 			$this->config,
 			$this->db,
@@ -55,6 +59,12 @@ class migration_v_3_1_2_test extends \phpbb_database_test_case
 			$phpEx,
 			$table_prefix
 		);
+
+		$container = $this->createMock(\Symfony\Component\DependencyInjection\ContainerInterface::class);
+		$container->method('get')
+			->with('config_text')
+			->willReturn($this->config_text);
+		$this->migration->setContainer($container);
 
 		$this->delete_keys();
 	}
@@ -71,7 +81,7 @@ class migration_v_3_1_2_test extends \phpbb_database_test_case
 		$this->config->set('postsmerging_excluded_topics', '10,11');
 
 		$this->assertTrue($this->migration->move_topics_to_config_text());
-		$this->assertSame('10,11', $this->get_config_text('postsmerging_excluded_topics'));
+		$this->assertSame('10,11', $this->config_text->get('postsmerging_excluded_topics'));
 		$this->assertNull($this->get_config('postsmerging_excluded_topics'));
 	}
 
@@ -80,27 +90,27 @@ class migration_v_3_1_2_test extends \phpbb_database_test_case
 		$this->config->set('postsmerging_excluded_topics', '0');
 
 		$this->assertTrue($this->migration->move_topics_to_config_text());
-		$this->assertSame('', $this->get_config_text('postsmerging_excluded_topics'));
+		$this->assertSame('', $this->config_text->get('postsmerging_excluded_topics'));
 		$this->assertNull($this->get_config('postsmerging_excluded_topics'));
 	}
 
 	public function test_move_does_not_overwrite_existing_config_text()
 	{
 		$this->config->set('postsmerging_excluded_topics', '10,11');
-		$this->set_config_text('postsmerging_excluded_topics', '20,21');
+		$this->config_text->set('postsmerging_excluded_topics', '20,21');
 
 		$this->assertTrue($this->migration->move_topics_to_config_text());
-		$this->assertSame('20,21', $this->get_config_text('postsmerging_excluded_topics'));
+		$this->assertSame('20,21', $this->config_text->get('postsmerging_excluded_topics'));
 		$this->assertNull($this->get_config('postsmerging_excluded_topics'));
 	}
 
 	public function test_restore_topics_to_config()
 	{
-		$this->set_config_text('postsmerging_excluded_topics', '10,11');
+		$this->config_text->set('postsmerging_excluded_topics', '10,11');
 
 		$this->assertTrue($this->migration->restore_topics_to_config());
 		$this->assertSame('10,11', $this->get_config('postsmerging_excluded_topics'));
-		$this->assertNull($this->get_config_text('postsmerging_excluded_topics'));
+		$this->assertNull($this->config_text->get('postsmerging_excluded_topics'));
 
 		// Restoring twice must not fail or create an empty config row.
 		$this->assertTrue($this->migration->restore_topics_to_config());
@@ -110,7 +120,7 @@ class migration_v_3_1_2_test extends \phpbb_database_test_case
 	protected function delete_keys()
 	{
 		$this->config->delete('postsmerging_excluded_topics');
-		$this->delete_config_text(['postsmerging_excluded_topics']);
+		$this->config_text->delete('postsmerging_excluded_topics');
 	}
 
 	protected function get_config($name)
@@ -123,35 +133,5 @@ class migration_v_3_1_2_test extends \phpbb_database_test_case
 		$this->db->sql_freeresult($result);
 
 		return ($value === false) ? null : (string) $value;
-	}
-
-	protected function get_config_text($name)
-	{
-		$sql = 'SELECT config_value
-			FROM ' . CONFIG_TEXT_TABLE . "
-			WHERE config_name = '" . $this->db->sql_escape($name) . "'";
-		$result = $this->db->sql_query_limit($sql, 1);
-		$value = $this->db->sql_fetchfield('config_value');
-		$this->db->sql_freeresult($result);
-
-		return ($value === false) ? null : (string) $value;
-	}
-
-	protected function set_config_text($name, $value)
-	{
-		$this->delete_config_text([$name]);
-
-		$sql = 'INSERT INTO ' . CONFIG_TEXT_TABLE . ' ' . $this->db->sql_build_array('INSERT', [
-			'config_name'	=> $name,
-			'config_value'	=> $value,
-		]);
-		$this->db->sql_query($sql);
-	}
-
-	protected function delete_config_text(array $names)
-	{
-		$sql = 'DELETE FROM ' . CONFIG_TEXT_TABLE . '
-			WHERE ' . $this->db->sql_in_set('config_name', $names);
-		$this->db->sql_query($sql);
 	}
 }
