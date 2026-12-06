@@ -621,24 +621,25 @@ class posts_merging_module
 		$html .= ' data-l-forbidden="' . $this->escape($language->lang('MERGE_NO_TOPICS_FORBIDDEN')) . '"';
 		$html .= ' data-l-already="' . $this->escape($language->lang('MERGE_NO_TOPICS_ALREADY_ADDED')) . '"';
 		$html .= ' data-l-error="' . $this->escape($language->lang('MERGE_NO_TOPICS_REQUEST_ERROR')) . '"';
-		$html .= ' data-l-remove="' . $this->escape($language->lang('MERGE_NO_TOPICS_REMOVE')) . '"';
 		$html .= '>';
 
-		$html .= '<ul class="postsmerging-topics-list">';
+		$html .= '<div class="postsmerging-topics-list">';
 		foreach ($display_ids as $topic_id)
 		{
 			$row = isset($rows[$topic_id]) ? $rows[$topic_id] : null;
 			$is_approved = ($row && (int) $row['topic_visibility'] === ITEM_APPROVED);
 
-			$html .= '<li class="' . ($is_approved ? '' : 'postsmerging-topic-missing') . '" data-topic-id="' . (int) $topic_id . '">';
+			$html .= '<label class="postsmerging-topic-row' . ($is_approved ? '' : ' postsmerging-topic-missing') . '" data-topic-id="' . (int) $topic_id . '">';
+			$html .= '<input type="checkbox" class="postsmerging-topic-checkbox" value="' . (int) $topic_id . '" checked="checked" />';
 
 			if ($is_approved)
 			{
+				$html .= '<span class="postsmerging-topic-id">#' . (int) $topic_id . '</span>';
 				$html .= '<span class="postsmerging-topic-title">' . $this->escape($row['topic_title']) . '</span>';
 
 				if (!empty($row['forum_name']))
 				{
-					$html .= ' <span class="postsmerging-topic-forum">' . $this->escape($row['forum_name']) . '</span>';
+					$html .= '<span class="postsmerging-topic-forum">' . $this->escape($row['forum_name']) . '</span>';
 				}
 			}
 			else
@@ -650,10 +651,9 @@ class posts_merging_module
 				$html .= '<span class="postsmerging-topic-title">' . $this->escape($label) . '</span>';
 			}
 
-			$html .= '<button type="button" class="button2 postsmerging-topic-remove" aria-label="' . $this->escape($language->lang('MERGE_NO_TOPICS_REMOVE')) . '">' . $this->escape($language->lang('MERGE_NO_TOPICS_REMOVE')) . '</button>';
-			$html .= '</li>';
+			$html .= '</label>';
 		}
-		$html .= '</ul>';
+		$html .= '</div>';
 
 		$html .= '<p class="postsmerging-topics-empty"' . $empty_style . '>' . $this->escape($language->lang('MERGE_NO_TOPICS_EMPTY')) . '</p>';
 

@@ -31,8 +31,7 @@
 			topicNotFound: $container.attr('data-l-topic-not-found') || '',
 			forbidden: $container.attr('data-l-forbidden') || '',
 			already: $container.attr('data-l-already') || '',
-			error: $container.attr('data-l-error') || '',
-			remove: $container.attr('data-l-remove') || ''
+			error: $container.attr('data-l-error') || ''
 		};
 
 		this.initialList = this.$list.html();
@@ -56,9 +55,7 @@
 			}
 		});
 
-		this.$list.on('click', '.postsmerging-topic-remove', function(event) {
-			event.preventDefault();
-			$(this).closest('li').remove();
+		this.$list.on('change', '.postsmerging-topic-checkbox', function() {
 			self.sync();
 		});
 
@@ -120,48 +117,66 @@
 	};
 
 	TopicPicker.prototype.has = function(topicId) {
-		return this.$list.find('li[data-topic-id="' + parseInt(topicId, 10) + '"]').length > 0;
+		return this.$list.find('.postsmerging-topic-row[data-topic-id="' + parseInt(topicId, 10) + '"]').length > 0;
 	};
 
 	TopicPicker.prototype.addTopic = function(topic) {
-		var $item = $('<li>').attr('data-topic-id', parseInt(topic.topic_id, 10));
-		var title = topic.topic_title || ('#' + topic.topic_id);
+		var topicId = parseInt(topic.topic_id, 10);
+		var title = topic.topic_title || ('#' + topicId);
+		var $row = $('<label>')
+			.addClass('postsmerging-topic-row')
+			.attr('data-topic-id', topicId);
 
-		$('<span>').addClass('postsmerging-topic-title').text(title).appendTo($item);
+		$('<input>')
+			.attr({
+				type: 'checkbox',
+				'class': 'postsmerging-topic-checkbox',
+				value: topicId
+			})
+			.prop('checked', true)
+			.appendTo($row);
+
+		$('<span>').addClass('postsmerging-topic-id').text('#' + topicId).appendTo($row);
+		$('<span>').addClass('postsmerging-topic-title').text(title).appendTo($row);
 
 		if (topic.forum_name) {
-			$('<span>').addClass('postsmerging-topic-forum').text(' ' + topic.forum_name).appendTo($item);
+			$('<span>').addClass('postsmerging-topic-forum').text(topic.forum_name).appendTo($row);
 		}
 
-		this.addRemove($item);
-		this.$list.append($item);
+		this.$list.append($row);
 		this.sync();
+		this.scrollToRow($row);
 	};
 
 	TopicPicker.prototype.addPlaceholder = function(topicId) {
-		var $item = $('<li>')
-			.addClass('postsmerging-topic-missing')
-			.attr('data-topic-id', parseInt(topicId, 10));
+		var id = parseInt(topicId, 10);
+		var $row = $('<label>')
+			.addClass('postsmerging-topic-row postsmerging-topic-missing')
+			.attr('data-topic-id', id);
+
+		$('<input>')
+			.attr({
+				type: 'checkbox',
+				'class': 'postsmerging-topic-checkbox',
+				value: id
+			})
+			.prop('checked', true)
+			.appendTo($row);
 
 		$('<span>')
 			.addClass('postsmerging-topic-title')
 			.text(format(this.lang.topicNotFound, topicId))
-			.appendTo($item);
+			.appendTo($row);
 
-		this.addRemove($item);
-		this.$list.append($item);
+		this.$list.append($row);
 		this.sync();
+		this.scrollToRow($row);
 	};
 
-	TopicPicker.prototype.addRemove = function($item) {
-		$('<button>')
-			.attr({
-				type: 'button',
-				'class': 'button2 postsmerging-topic-remove',
-				'aria-label': this.lang.remove
-			})
-			.text(this.lang.remove)
-			.appendTo($item);
+	TopicPicker.prototype.scrollToRow = function($row) {
+		if ($row[0] && $row[0].scrollIntoView) {
+			$row[0].scrollIntoView(false);
+		}
 	};
 
 	TopicPicker.prototype.showFeedback = function(message, isError) {
@@ -174,8 +189,8 @@
 	TopicPicker.prototype.sync = function() {
 		var ids = [];
 
-		this.$list.find('li[data-topic-id]').each(function() {
-			var topicId = parseInt($(this).attr('data-topic-id'), 10);
+		this.$list.find('.postsmerging-topic-checkbox:checked').each(function() {
+			var topicId = parseInt($(this).val(), 10);
 			if (topicId > 0) {
 				ids.push(topicId);
 			}
@@ -189,7 +204,7 @@
 		});
 
 		this.$textarea.val(ids.join(','));
-		this.$empty.toggle(ids.length === 0);
+		this.$empty.toggle(this.$list.find('.postsmerging-topic-row').length === 0);
 	};
 
 	$(function() {

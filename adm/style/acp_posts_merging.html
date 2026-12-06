@@ -8,27 +8,34 @@
 
 <style>
 .postsmerging-topics-list {
-	list-style: none;
+	display: none;
+	max-height: 300px;
+	overflow-y: auto;
 	margin: 0 0 6px;
-	padding: 0;
-}
-.postsmerging-topics-list li {
-	display: inline-block;
-	margin: 0 4px 4px 0;
-	padding: 2px 6px;
+	padding: 4px;
 	border: 1px solid #ccc;
-	border-radius: 3px;
+	background: #fff;
+}
+.postsmerging-topics-js .postsmerging-topics-list {
+	display: block;
+}
+.postsmerging-topic-row {
+	display: block;
+	padding: 2px 4px;
+}
+.postsmerging-topic-row:hover {
 	background: #f5f5f5;
 }
-.postsmerging-topic-forum {
+.postsmerging-topic-checkbox {
+	margin-right: 4px;
+}
+.postsmerging-topic-id {
+	margin-right: 4px;
 	color: #666;
 }
-.postsmerging-topic-remove {
-	display: none;
-	margin-left: 6px;
-}
-.postsmerging-topics-js .postsmerging-topic-remove {
-	display: inline-block;
+.postsmerging-topic-forum {
+	margin-left: 4px;
+	color: #666;
 }
 .postsmerging-topics-search {
 	display: none;

@@ -97,9 +97,26 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging");
 
 		$this->assertCount(1, $crawler->filter('.postsmerging-topics'));
+		$this->assertCount(1, $crawler->filter('.postsmerging-topics-list'));
 		$this->assertCount(1, $crawler->filter('textarea[name="config[postsmerging_excluded_topics]"]'));
 		$this->assertCount(1, $crawler->filter('.postsmerging-topic-input'));
 		$this->assertCount(1, $crawler->filter('script[src*="acp_posts_merging_topics.js"]'));
+	}
+
+	public function test_excluded_topics_checkbox_list()
+	{
+		$this->login();
+		$this->admin_login();
+
+		$db = self::get_db();
+		$db->sql_query('UPDATE ' . CONFIG_TEXT_TABLE . " SET config_value = '1' WHERE config_name = 'postsmerging_excluded_topics'");
+		$this->purge_cache();
+
+		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging");
+
+		$this->assertCount(1, $crawler->filter('.postsmerging-topic-checkbox'));
+		$this->assertCount(1, $crawler->filter('.postsmerging-topic-checkbox[checked]'));
+		$this->assertSame('1', $crawler->filter('textarea[name="config[postsmerging_excluded_topics]"]')->text());
 	}
 
 	public function test_topic_lookup_endpoint()
