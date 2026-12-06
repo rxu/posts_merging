@@ -36,6 +36,7 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, [
 	'ACP_POSTS_MERGING'				=> 'Gönderi birleştirme',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'Gönderi birleştirme',
+	'ACP_POSTS_MERGING_SEPARATOR' => 'Separator',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Buradan gönderi birleştirme eklentisinin ayarlarını düzenleyebilirsiniz.',
 	'ACP_POSTS_MERGING_SEPARATOR_PREVIEW'	=> 'Separator preview',
 	'MERGE_INTERVAL'				=> 'Gönderi birleştirme aralığı',

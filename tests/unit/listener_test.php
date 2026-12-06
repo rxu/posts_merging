@@ -18,9 +18,6 @@ class listener_test extends \phpbb_test_case
 	/** @var \phpbb\config\config */
 	protected $config;
 
-	/** @var \phpbb\config\db_text|\PHPUnit\Framework\MockObject\MockObject */
-	protected $config_text;
-
 	/** @var \phpbb\event\dispatcher_interface|\PHPUnit\Framework\MockObject\MockObject */
 	protected $phpbb_dispatcher;
 
@@ -42,6 +39,9 @@ class listener_test extends \phpbb_test_case
 	/** @var \rxu\postsmerging\core\helper|\PHPUnit\Framework\MockObject\MockObject */
 	protected $helper;
 
+	/** @var \rxu\postsmerging\core\separator|\PHPUnit\Framework\MockObject\MockObject */
+	protected $separator;
+
 	/** @var \phpbb\db\driver\driver_interface|\PHPUnit\Framework\MockObject\MockObject */
 	protected $db;
 
@@ -61,7 +61,6 @@ class listener_test extends \phpbb_test_case
 			'postsmerging_excluded_forums'	=> '',
 			'postsmerging_excluded_topics'	=> '',
 		]);
-		$this->config_text = $this->createMock(\phpbb\config\db_text::class);
 		$this->phpbb_dispatcher = $this->createMock(\phpbb\event\dispatcher_interface::class);
 		$this->notification_manager = $this->createMock(\phpbb\notification\manager::class);
 		$this->language = $this->createMock(\phpbb\language\language::class);
@@ -75,6 +74,7 @@ class listener_test extends \phpbb_test_case
 			'is_registered'	=> true,
 		];
 		$this->helper = $this->createMock(\rxu\postsmerging\core\helper::class);
+		$this->separator = $this->createMock(\rxu\postsmerging\core\separator::class);
 		$this->db = $this->createMock(\phpbb\db\driver\driver_interface::class);
 		$this->db->method('sql_escape')
 			->willReturnArgument(0);
@@ -83,7 +83,6 @@ class listener_test extends \phpbb_test_case
 		$this->listener = new \rxu\postsmerging\event\listener(
 			$this->auth,
 			$this->config,
-			$this->config_text,
 			$this->phpbb_dispatcher,
 			$this->notification_manager,
 			$this->language,
@@ -91,6 +90,7 @@ class listener_test extends \phpbb_test_case
 			$this->template,
 			$this->user,
 			$this->helper,
+			$this->separator,
 			$this->db,
 			'phpbb_postsmerging',
 			$this->type_cast_helper

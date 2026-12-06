@@ -38,6 +38,7 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, [
 	'ACP_POSTS_MERGING'				=> 'Sammanslagning av inlägg',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'Sammanslagning av inlägg',
+	'ACP_POSTS_MERGING_SEPARATOR' => 'Separator',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Här kan du ändra inställningarna för automatisk sammanslagning av inlägg.',
 	'ACP_POSTS_MERGING_SEPARATOR_PREVIEW'	=> 'Separator preview',
 	'MERGE_INTERVAL'				=> 'Intervall för sammanslagning av inlägg',

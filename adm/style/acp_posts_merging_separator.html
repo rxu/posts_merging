@@ -1,0 +1,157 @@
+{% INCLUDE 'overall_header.html' %}
+
+<script>
+	var form_name = 'config_posts_merging_separator';
+	var text_name = 'postsmerging_separator_text';
+	var load_draft = false;
+	var upload = false;
+	var imageTag = false;
+</script>
+
+<a id="maincontent"></a>
+
+<style>
+	tr.merge-separator-selected td {
+		background-color: #DCEBFE;
+	}
+</style>
+
+<h1>{{ lang('ACP_POSTS_MERGING_SEPARATOR') }}</h1>
+
+<p>{{ lang('ACP_POSTS_MERGING_SEPARATOR_EXPLAIN') }}</p>
+
+{% if S_ERROR %}
+	<div class="errorbox">
+		<h3>{{ lang('WARNING') }}</h3>
+		<p>{{ ERROR_MSG }}</p>
+	</div>
+{% endif %}
+
+<form id="config_posts_merging_separator" method="post" action="{{ U_ACTION }}">
+
+	<fieldset id="merge-separator-languages">
+		<legend>{{ lang('MERGE_SEPARATOR_LANGUAGES') }}</legend>
+
+		<dl>
+			<dt>{{ lang('MERGE_SEPARATOR_DEFAULT_LANGUAGE') }}{{ lang('COLON') }}</dt>
+			<dd>{{ DEFAULT_LANGUAGE_NAME|e }} ({{ DEFAULT_LANGUAGE_ISO }})</dd>
+		</dl>
+
+		{% if not S_HAS_LANGUAGES %}
+			<p>{{ lang('MERGE_SEPARATOR_NO_LANGUAGES') }}</p>
+		{% endif %}
+
+		<table class="table1">
+			<thead>
+				<tr>
+					<th>{{ lang('MERGE_SEPARATOR_LANGUAGE') }}</th>
+					<th>{{ lang('MERGE_SEPARATOR_MODE') }}</th>
+					<th>{{ lang('MERGE_SEPARATOR_ACTION') }}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for language_row in loops.languages %}
+					<tr class="{% if language_row.S_SELECTED %}merge-separator-selected{% else %}row1{% endif %}">
+						<td>
+							{{ language_row.NAME|e }}
+							{% if language_row.S_DEFAULT %}
+								<strong>({{ lang('MERGE_SEPARATOR_STATUS_DEFAULT') }})</strong>
+							{% endif %}
+							<br /><span>{{ language_row.ISO }}</span>
+						</td>
+						<td>
+							{% if language_row.S_SELECTED %}
+								<select name="separator_mode" title="{{ language_row.MODE_EXPLAIN|e }}">
+									{% for mode in loops.modes %}
+										<option value="{{ mode.VALUE }}"{% if mode.S_SELECTED %} selected="selected"{% endif %}>{{ mode.TITLE }}</option>
+									{% endfor %}
+								</select>
+							{% else %}
+								<span title="{{ language_row.MODE_EXPLAIN|e }}">{{ language_row.MODE }}</span>
+							{% endif %}
+						</td>
+						<td><a href="{{ language_row.U_SELECT }}">{{ lang('EDIT') }}</a></td>
+					</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</fieldset>
+
+	{% if S_SEPARATOR_PREVIEW %}
+		<fieldset id="merge-separator-preview">
+			<legend>{{ lang('ACP_POSTS_MERGING_SEPARATOR_PREVIEW') }} — {{ SELECTED_LANGUAGE_NAME|e }} ({{ SELECTED_LANGUAGE_ISO }}): {{ SELECTED_STATUS }}</legend>
+			<p>{{ SEPARATOR_PREVIEW }}</p>
+		</fieldset>
+	{% endif %}
+
+	{% if S_PREVIEW_EMPTY %}
+		<p>{{ lang('MERGE_SEPARATOR_PREVIEW_EMPTY') }}</p>
+	{% endif %}
+
+	<fieldset id="merge-separator-custom">
+		<legend>{{ lang('MERGE_SEPARATOR_CUSTOM') }} — {{ SELECTED_LANGUAGE_NAME|e }} ({{ SELECTED_LANGUAGE_ISO }})</legend>
+
+		{% if S_MISSING_TRANSLATION %}
+			<div class="errorbox">
+				<p>{{ MISSING_TRANSLATION }}</p>
+			</div>
+		{% endif %}
+
+		<p id="merge-separator-explain">{{ lang('MERGE_SEPARATOR_CUSTOM_EXPLAIN') }}</p>
+
+		{% INCLUDE 'acp_posting_buttons.html' %}
+
+		<p><strong>{{ lang('FONT_COLOR') }}{{ lang('COLON') }}</strong></p>
+		<div id="color_palette_placeholder" class="color_palette_placeholder" data-color-palette="h" data-height="10" data-width="10" data-bbcode="true"></div>
+
+		<textarea id="postsmerging_separator_text" name="postsmerging_separator_text" rows="10" cols="60" style="width: 95%;" aria-label="{{ lang('MERGE_SEPARATOR_CUSTOM') }}" onselect="storeCaret(this);" onclick="storeCaret(this);" onkeyup="storeCaret(this);" onfocus="initInsertions();" data-bbcode="true">{{ SEPARATOR_TEXT|e }}</textarea>
+
+		<p class="submit-buttons">
+			<input class="button1" type="submit" name="submit" value="{{ lang('SUBMIT') }}" />&nbsp;
+			<input class="button2" type="submit" name="preview" value="{{ lang('PREVIEW') }}" />
+		</p>
+
+		<input type="hidden" name="lang" value="{{ SELECTED_LANGUAGE_ISO }}" />
+		{{ S_FORM_TOKEN }}
+	</fieldset>
+
+</form>
+
+<script>
+(function () {
+	var form = document.getElementById('config_posts_merging_separator');
+	if (!form) {
+		return;
+	}
+
+	var textarea = form.elements['postsmerging_separator_text'];
+	var modeSelect = form.querySelector('select[name="separator_mode"]');
+	var initialValue = textarea.value;
+	var initialMode = modeSelect ? modeSelect.value : 'custom';
+
+	function setMode(value) {
+		if (modeSelect) {
+			modeSelect.value = value;
+		}
+	}
+
+	if (modeSelect) {
+		modeSelect.addEventListener('change', function () {
+			initialMode = this.value;
+		});
+	}
+
+	textarea.addEventListener('input', function () {
+		if (textarea.value === initialValue) {
+			if (initialMode !== 'custom') {
+				setMode(initialMode);
+			}
+			return;
+		}
+
+		setMode('custom');
+	});
+})();
+</script>
+
+{% INCLUDE 'overall_footer.html' %}

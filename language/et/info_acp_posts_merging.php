@@ -36,6 +36,7 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, [
 	'ACP_POSTS_MERGING'				=> 'Postituste ühendamine',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'Postituste ühendamine',
+	'ACP_POSTS_MERGING_SEPARATOR' => 'Separator',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Siin saad seadistada laienduse "Postituste Ühendamine" seadeid.',
 	'ACP_POSTS_MERGING_SEPARATOR_PREVIEW'	=> 'Separator preview',
 	'MERGE_INTERVAL'				=> 'Postituste ühendamise ajavahemik',

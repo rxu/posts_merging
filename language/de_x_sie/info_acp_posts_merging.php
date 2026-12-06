@@ -36,6 +36,7 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, [
 	'ACP_POSTS_MERGING'				=> 'Posts zusammenfügen',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'Posts zusammenfügen',
+	'ACP_POSTS_MERGING_SEPARATOR' => 'Separator',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Hier kannst du Einstellungen für Posts merging Extension vornehmen.',
 	'ACP_POSTS_MERGING_SEPARATOR_PREVIEW'	=> 'Separator preview',
 	'MERGE_INTERVAL'				=> 'Posts zusammenfügen Zeitraum',

@@ -1,16 +1,8 @@
 {% INCLUDE 'overall_header.html' %}
 
-<script>
-	var form_name = 'config_posts_merging';
-	var text_name = 'postsmerging_separator_text';
-	var load_draft = false;
-	var upload = false;
-	var imageTag = false;
-</script>
-
 <a id="maincontent"></a>
 
-<h1>{{ lang('ACP_POSTS_MERGING_SETTINGS') }}</h1>
+<h1>{{ lang('SETTINGS') }}</h1>
 
 <p>{{ lang('ACP_POSTS_MERGING_EXPLAIN') }}</p>
 
@@ -39,31 +31,12 @@
 
 		{% endif %}
 	{% endfor %}
-
-		<p>{{ lang('MERGE_SEPARATOR_EXPLAIN') }}</p>
-
-		{% if SEPARATOR_PREVIEW %}
-			<fieldset>
-				<legend>{{ lang('ACP_POSTS_MERGING_SEPARATOR_PREVIEW') }}</legend>
-				<p>{{ SEPARATOR_PREVIEW }}</p>
-			</fieldset>
-		{% endif %}
-
-		{% INCLUDE 'acp_posting_buttons.html' %}
-
-		<dl class="responsive-columns">
-			<dt style="width: 90px;" id="color_palette_placeholder" data-orientation="v" data-height="12" data-width="15" data-bbcode="true"></dt>
-			<dd style="margin-{{ S_CONTENT_FLOW_BEGIN }}: 90px;">
-				<textarea name="postsmerging_separator_text" rows="10" cols="60" style="width: 95%;" onselect="storeCaret(this);" onclick="storeCaret(this);" onkeyup="storeCaret(this);" onfocus="initInsertions();" data-bbcode="true">{{ POSTS_MERGING_SEPARATOR_TEXT }}</textarea>
-			</dd>
-		</dl>
 	</fieldset>
 
 	<fieldset>
 	<legend>{{ lang('ACP_SUBMIT_CHANGES') }}</legend>
 		<p class="submit-buttons">
 			<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}" />&nbsp;
-			<input class="button2" type="submit" id="preview" name="preview" value="{{ lang('PREVIEW') }}" />&nbsp;
 			<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}" />
 		</p>
 		{{ S_FORM_TOKEN }}

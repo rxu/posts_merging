@@ -40,7 +40,7 @@ class posts_merging_test extends \phpbb_functional_test_case
 		$this->set_extension_config('postsmerging_interval', '3', false);
 		$this->set_extension_config('postsmerging_excluded_forums', '', false);
 		$this->set_extension_config('postsmerging_excluded_topics', '', false);
-		$this->set_extension_config_text('postsmerging_separator_text', '{L_MERGE_SEPARATOR}', false);
+		$this->set_extension_config_text('postsmerging_separators', '{}', false);
 		$this->purge_cache();
 	}
 
@@ -209,6 +209,21 @@ class posts_merging_test extends \phpbb_functional_test_case
 			return $node->attr('datetime');
 		});
 		$this->assertContains(gmdate(DATE_RFC3339, (int) $original_post['post_time']), $last_post_times);
+	}
+
+	public function test_custom_separator_is_used()
+	{
+		$this->set_extension_config_text('postsmerging_separators', json_encode([
+			'en' => 'Custom merged separator {TIME}',
+		]));
+
+		$topic = $this->create_topic(2, 'Test custom separator', 'This is the first test topic posted by the testing framework.');
+
+		$this->reply_to_topic($topic['topic_id'], 'This is a post which must use the custom separator.');
+
+		$posts = $this->get_topic_posts($topic['topic_id']);
+		$this->assertCount(1, $posts);
+		$this->assertStringContainsString('Custom merged separator', $posts[0]['post_text']);
 	}
 
 	public function test_ignore_merging_posts()

@@ -43,6 +43,7 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, [
 	'ACP_POSTS_MERGING'				=> 'Fusion des messages',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'Fusion des messages',
+	'ACP_POSTS_MERGING_SEPARATOR' => 'Séparateur',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Cette page sert à modifier les paramètres de l’extension « Fusion des messages ».',
 	'ACP_POSTS_MERGING_SEPARATOR_PREVIEW'	=> 'Aperçu',
 	'MERGE_INTERVAL'				=> 'Intervalle de fusion des messages',

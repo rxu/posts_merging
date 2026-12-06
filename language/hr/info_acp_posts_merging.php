@@ -37,6 +37,7 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, [
 	'ACP_POSTS_MERGING'				=>'Spajanje postova',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'Spajanje postova',
+	'ACP_POSTS_MERGING_SEPARATOR' => 'Razdjelnik',
 	'ACP_POSTS_MERGING_EXPLAIN'		=>'Ovdje možeš podesiti postavke ekstenzije “Spajanje postova”.',
 	'ACP_POSTS_MERGING_SEPARATOR_PREVIEW'	=> 'Separator preview',
 	'MERGE_INTERVAL'				=>'Interval spajanja postova',

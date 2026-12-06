@@ -23,9 +23,6 @@ class listener implements EventSubscriberInterface
 	/** @var \phpbb\config\config */
 	protected $config;
 
-	/** @var \phpbb\config\db_text */
-	protected $config_text;
-
 	/** @var \phpbb\event\dispatcher_interface */
 	protected $phpbb_dispatcher;
 
@@ -50,6 +47,9 @@ class listener implements EventSubscriberInterface
 	/** @var \rxu\postsmerging\core\helper */
 	protected $helper;
 
+	/** @var \rxu\postsmerging\core\separator */
+	protected $separator;
+
 	/** @var array */
 	protected $merge_data = [];
 
@@ -67,7 +67,6 @@ class listener implements EventSubscriberInterface
 	 *
 	 * @param \phpbb\auth\auth                          $auth                  Auth object
 	 * @param \phpbb\config\config                      $config                Config object
-	 * @param \phpbb\config\db_text                     $config_text           Config_text object
 	 * @param \phpbb\event\dispatcher_interface         $phpbb_dispatcher      Event dispatcher object
 	 * @param \phpbb\notification\manager               $notification_manager  Notification manager object
 	 * @param \phpbb\language\language                  $language              Language object
@@ -75,6 +74,7 @@ class listener implements EventSubscriberInterface
 	 * @param \phpbb\template\template                  $template              Template object
 	 * @param \phpbb\user                               $user                  User object
 	 * @param \rxu\postsmerging\core\helper             $helper                The extension helper object
+	 * @param \rxu\postsmerging\core\separator          $separator             The separator object
 	 * @param \phpbb\db\driver\driver_interface         $db                    DBAL object
 	 * @param string                                    $postsmerging_table    tables.postsmerging
 	 * @param \phpbb\request\type_cast_helper_interface $type_cast_helper      The type cast helper object
@@ -82,7 +82,6 @@ class listener implements EventSubscriberInterface
 	public function __construct(
 		\phpbb\auth\auth $auth,
 		\phpbb\config\config $config,
-		\phpbb\config\db_text $config_text,
 		\phpbb\event\dispatcher_interface $phpbb_dispatcher,
 		\phpbb\notification\manager $notification_manager,
 		\phpbb\language\language $language,
@@ -90,6 +89,7 @@ class listener implements EventSubscriberInterface
 		\phpbb\template\template $template,
 		\phpbb\user $user,
 		\rxu\postsmerging\core\helper $helper,
+		\rxu\postsmerging\core\separator $separator,
 		\phpbb\db\driver\driver_interface $db,
 		$postsmerging_table,
 		?\phpbb\request\type_cast_helper_interface $type_cast_helper = null
@@ -97,7 +97,6 @@ class listener implements EventSubscriberInterface
 	{
 		$this->auth = $auth;
 		$this->config = $config;
-		$this->config_text = $config_text;
 		$this->phpbb_dispatcher = $phpbb_dispatcher;
 		$this->notification_manager = $notification_manager;
 		$this->language = $language;
@@ -105,6 +104,7 @@ class listener implements EventSubscriberInterface
 		$this->template = $template;
 		$this->user = $user;
 		$this->helper = $helper;
+		$this->separator = $separator;
 		$this->db = $db;
 		$this->postsmerging_table = $postsmerging_table;
 
@@ -210,32 +210,16 @@ class listener implements EventSubscriberInterface
 			}
 
 			// Prepare message separator
-			$separator = (string) $this->config_text->get('postsmerging_separator_text');
 			$this->language->add_lang('posts_merging', 'rxu/postsmerging');
 
-			// Calculate the time interval
+			$lang_iso = $this->separator->get_effective_language($this->language);
 			$interval = $this->helper->get_time_interval($current_time, $merge_post_data['post_time']);
-			$time = array();
-			$time[] = ($interval->y) ? $this->language->lang('D_YEAR', $interval->y) : null;
-			$time[] = ($interval->m) ? $this->language->lang('D_MON', $interval->m) : null;
-			$time[] = ($interval->d) ? $this->language->lang('D_MDAY', $interval->d) : null;
-			$time[] = ($interval->h) ? $this->language->lang('D_HOURS', $interval->h) : null;
-			$time[] = ($interval->i) ? $this->language->lang('D_MINUTES', $interval->i) : null;
-			$time[] = ($interval->s) ? $this->language->lang('D_SECONDS', $interval->s) : null;
-
-			// Translate separator text
-			$separator = preg_replace_callback(
-				'/{L_([A-Z0-9_]+)}/',
-				function ($matches)
-				{
-					return $this->language->lang($matches[1]);
-				},
-				$separator
+			$separator = $this->separator->render(
+				$this->separator->get_template($lang_iso),
+				$interval,
+				$this->language,
+				$lang_iso
 			);
-
-			// Parse {TIME} placeholder to replace it with the time interval
-			// Also eval linefeeds and generate the separator
-			$separator = str_replace(['\n', '{TIME}'], ["\n", implode(' ', $time)], $separator);
 
 			// Merge subject
 			if (!empty($subject) && $subject != $merge_post_data['post_subject'] && $merge_post_data['post_id'] != $merge_post_data['topic_first_post_id'])

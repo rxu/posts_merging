@@ -33,8 +33,23 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$db->sql_query('UPDATE ' . CONFIG_TABLE . " SET config_value = '3' WHERE config_name = 'postsmerging_interval'");
 		$db->sql_query('UPDATE ' . CONFIG_TABLE . " SET config_value = '' WHERE config_name = 'postsmerging_excluded_forums'");
 		$db->sql_query('UPDATE ' . CONFIG_TABLE . " SET config_value = '' WHERE config_name = 'postsmerging_excluded_topics'");
-		$db->sql_query('UPDATE ' . CONFIG_TEXT_TABLE . " SET config_value = '{L_MERGE_SEPARATOR}' WHERE config_name = 'postsmerging_separator_text'");
+		$db->sql_query('UPDATE ' . CONFIG_TEXT_TABLE . " SET config_value = '{}' WHERE config_name = 'postsmerging_separators'");
 		$this->purge_cache();
+	}
+
+	protected function get_separator_map()
+	{
+		$db = self::get_db();
+		$sql = 'SELECT config_value
+			FROM ' . CONFIG_TEXT_TABLE . "
+			WHERE config_name = 'postsmerging_separators'";
+		$result = $db->sql_query($sql);
+		$value = $db->sql_fetchfield('config_value');
+		$db->sql_freeresult($result);
+
+		$map = json_decode((string) $value, true);
+
+		return is_array($map) ? $map : [];
 	}
 
 	public function test_acp_module()
@@ -45,16 +60,102 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$this->add_lang_ext('rxu/postsmerging', 'info_acp_posts_merging');
 
 		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging");
-		$this->assertContainsLang('ACP_POSTS_MERGING', $crawler->filter('div[class="main"] > h1')->text());
+		$this->assertContainsLang('SETTINGS', $crawler->filter('div[class="main"] > h1')->text());
 		$this->assertContainsLang('ACP_POSTS_MERGING_EXPLAIN', $crawler->filter('div[class="main"] > p')->text());
 
-		$form = $crawler->selectButton('Preview')->form();
-		$crawler = self::submit($form);
-		$this->assertContainsLang('ACP_POSTS_MERGING_SEPARATOR_PREVIEW', $crawler->filter('fieldset > fieldset > legend')->text());
+		$db = self::get_db();
+		$sql = 'SELECT module_langname
+			FROM ' . MODULES_TABLE . "
+			WHERE module_mode = 'config_posts_merging'";
+		$result = $db->sql_query_limit($sql, 1);
+		$this->assertSame('SETTINGS', $db->sql_fetchfield('module_langname'));
+		$db->sql_freeresult($result);
 
 		$form = $crawler->selectButton('Submit')->form();
 		$crawler = self::submit($form);
 		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
+	}
+
+	public function test_separator_module()
+	{
+		$this->login();
+		$this->admin_login();
+
+		$this->add_lang_ext('rxu/postsmerging', 'info_acp_posts_merging');
+		$this->add_lang_ext('rxu/postsmerging', 'info_acp_posts_merging_separator');
+
+		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=separator");
+		$this->assertContainsLang('ACP_POSTS_MERGING_SEPARATOR', $crawler->filter('div[class="main"] > h1')->text());
+		$this->assertContainsLang('ACP_POSTS_MERGING_SEPARATOR_EXPLAIN', $crawler->filter('div[class="main"] > p')->text());
+		$this->assertContainsLang('MERGE_SEPARATOR_DEFAULT_LANGUAGE', $crawler->filter('div[class="main"]')->text());
+		$this->assertContainsLang('MERGE_SEPARATOR_LANGUAGES', $crawler->filter('#merge-separator-languages > legend')->text());
+
+		$explain = $crawler->filter('#merge-separator-explain')->text();
+		$this->assertStringContainsString('{TIME}', $explain);
+		$this->assertStringContainsString('{L_...}', $explain);
+		$this->assertSame('h', $crawler->filter('#color_palette_placeholder')->attr('data-color-palette'));
+		$this->assertStringNotContainsString('[size=85]', $crawler->filter('div[class="main"]')->text());
+		$this->assertContainsLang('MERGE_SEPARATOR_CUSTOM', $crawler->filter('div[class="main"]')->text());
+		$this->assertContainsLang('MERGE_SEPARATOR_CUSTOM', $crawler->filter('#merge-separator-custom > legend')->text());
+		$this->assertCount(1, $crawler->filter('tr.merge-separator-selected'));
+		$this->assertCount(0, $crawler->filter('table.table1 tr.row2'));
+
+		// The effective separator is previewed immediately, before saving.
+		$this->assertCount(1, $crawler->filter('#merge-separator-preview'));
+		$this->assertStringContainsString('Added after', $crawler->filter('#merge-separator-preview p')->text());
+
+		// Preview must use the same formatter as the posting path and
+		// must not keep leading/trailing empty lines of the template.
+		$form = $crawler->selectButton('Preview')->form();
+		$form->setValues([
+			'separator_mode'				=> 'custom',
+			'postsmerging_separator_text'	=> "\n\nMerged after the time: {TIME}\n",
+		]);
+		$crawler = self::submit($form);
+		$this->assertContainsLang('ACP_POSTS_MERGING_SEPARATOR_PREVIEW', $crawler->filter('#merge-separator-preview legend')->text());
+		$this->assertStringContainsString('Merged after the time: 3 hours 17 minutes 56 seconds', $crawler->filter('#merge-separator-preview p')->text());
+		$this->assertStringStartsWith('Merged after the time:', $crawler->filter('#merge-separator-preview p')->html());
+
+		// Save the custom separator.
+		$form = $crawler->selectButton('Submit')->form();
+		$form->setValues([
+			'separator_mode'				=> 'custom',
+			'postsmerging_separator_text'	=> 'Merged after the time: {TIME}',
+		]);
+		$crawler = self::submit($form);
+		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
+
+		$map = $this->get_separator_map();
+		$this->assertSame('Merged after the time: {TIME}', $map['en']);
+
+		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=separator");
+		$this->assertStringContainsString('Merged after the time: {TIME}', $crawler->filter('textarea')->text());
+
+		// Switch the default language back to the built-in translation.
+		$form = $crawler->selectButton('Submit')->form();
+		$form->setValues([
+			'separator_mode'	=> 'builtin',
+		]);
+		$crawler = self::submit($form);
+		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
+
+		$map = $this->get_separator_map();
+		$this->assertSame('{L_MERGE_SEPARATOR}', $map['en']);
+
+		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=separator");
+		$this->assertStringContainsString('{L_MERGE_SEPARATOR}', $crawler->filter('textarea')->text());
+
+		// Explicitly disable the separator.
+		$form = $crawler->selectButton('Submit')->form();
+		$form->setValues([
+			'separator_mode'	=> 'none',
+		]);
+		$crawler = self::submit($form);
+		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
+
+		$map = $this->get_separator_map();
+		$this->assertArrayHasKey('en', $map);
+		$this->assertNull($map['en']);
 	}
 
 	public function test_saving_excluded_options()
@@ -86,39 +187,5 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$this->assertSame('5', $config['postsmerging_interval']);
 		$this->assertSame('2', $config['postsmerging_excluded_forums']);
 		$this->assertSame('10,11', $config['postsmerging_excluded_topics']);
-	}
-
-	public function test_changing_merge_separator()
-	{
-		$this->login();
-		$this->admin_login();
-
-		$this->add_lang_ext('rxu/postsmerging', 'info_acp_posts_merging');
-
-		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging");
-		$this->assertContainsLang('ACP_POSTS_MERGING', $crawler->filter('div[class="main"] > h1')->text());
-		$this->assertContainsLang('ACP_POSTS_MERGING_EXPLAIN', $crawler->filter('div[class="main"] > p')->text());
-
-		$form = $crawler->selectButton('Preview')->form([
-			'postsmerging_separator_text' => 'Merged after the time: {TIME}',
-		]);
-		$crawler = self::submit($form);
-		$this->assertStringContainsString('Merged after the time: 3 hours 17 minutes 56 seconds', $crawler->filter('fieldset > fieldset > p')->text());
-
-		// test saving new separator
-		$form = $crawler->selectButton('Submit')->form();
-		$crawler = self::submit($form);
-		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
-		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging");
-		$this->assertStringContainsString('Merged after the time: {TIME}', $crawler->filter('textarea')->text());
-
-		// Revert separator back to default {L_MERGE_SEPARATOR}
-		$form = $crawler->selectButton('Submit')->form([
-			'postsmerging_separator_text' => '{L_MERGE_SEPARATOR}',
-		]);
-		$crawler = self::submit($form);
-		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
-		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging");
-		$this->assertStringContainsString('{L_MERGE_SEPARATOR}', $crawler->filter('textarea')->text());
 	}
 }

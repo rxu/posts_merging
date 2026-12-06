@@ -36,6 +36,7 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, [
 	'ACP_POSTS_MERGING'				=> 'Unione messaggi',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'Unione messaggi',
+	'ACP_POSTS_MERGING_SEPARATOR' => 'Separatore',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Qui è possibile modificare le impostazioni per l’estensione <em>Unione messaggi</em>.',
 	'ACP_POSTS_MERGING_SEPARATOR_PREVIEW'	=> 'Anteprima separatore',
 	'MERGE_INTERVAL'				=> 'Intervallo unione messaggi',
