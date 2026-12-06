@@ -612,7 +612,6 @@ class posts_merging_module
 		sort($display_ids);
 
 		$csv = $this->format_id_list($display_ids);
-		$empty_style = count($display_ids) ? ' style="display: none;"' : '';
 
 		$html = '<div class="postsmerging-topics" data-url="' . $this->u_action . '&amp;action=topic_lookup"';
 		$html .= ' data-l-invalid="' . $this->escape($language->lang('MERGE_NO_TOPICS_INVALID_ID')) . '"';
@@ -623,7 +622,17 @@ class posts_merging_module
 		$html .= ' data-l-error="' . $this->escape($language->lang('MERGE_NO_TOPICS_REQUEST_ERROR')) . '"';
 		$html .= '>';
 
+		$html .= '<div class="postsmerging-topics-toolbar">';
+		$html .= '<input type="search" class="text postsmerging-topics-filter" placeholder="' . $this->escape($language->lang('MERGE_NO_TOPICS_FILTER')) . '" aria-label="' . $this->escape($language->lang('MERGE_NO_TOPICS_FILTER')) . '" /> ';
+		$html .= '<button type="button" class="button2 postsmerging-topics-select-all">' . $this->escape($language->lang('MERGE_NO_TOPICS_SELECT_ALL')) . '</button> ';
+		$html .= '<button type="button" class="button2 postsmerging-topics-deselect-all">' . $this->escape($language->lang('MERGE_NO_TOPICS_DESELECT_ALL')) . '</button>';
+		$html .= '</div>';
+
 		$html .= '<div class="postsmerging-topics-list">';
+		if (!count($display_ids))
+		{
+			$html .= '<p class="postsmerging-topics-empty">' . $this->escape($language->lang('MERGE_NO_TOPICS_EMPTY')) . '</p>';
+		}
 		foreach ($display_ids as $topic_id)
 		{
 			$row = isset($rows[$topic_id]) ? $rows[$topic_id] : null;
@@ -653,9 +662,8 @@ class posts_merging_module
 
 			$html .= '</label>';
 		}
+		$html .= '<p class="postsmerging-topics-nomatch" style="display: none;">' . $this->escape($language->lang('MERGE_NO_TOPICS_NO_MATCHES')) . '</p>';
 		$html .= '</div>';
-
-		$html .= '<p class="postsmerging-topics-empty"' . $empty_style . '>' . $this->escape($language->lang('MERGE_NO_TOPICS_EMPTY')) . '</p>';
 
 		if (count($preserved))
 		{

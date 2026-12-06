@@ -18,7 +18,9 @@
 		this.$container = $container;
 		this.$textarea = $container.find('.postsmerging-topics-textarea');
 		this.$list = $container.find('.postsmerging-topics-list');
-		this.$empty = $container.find('.postsmerging-topics-empty');
+		this.$filter = $container.find('.postsmerging-topics-filter');
+		this.$selectAll = $container.find('.postsmerging-topics-select-all');
+		this.$deselectAll = $container.find('.postsmerging-topics-deselect-all');
 		this.$input = $container.find('.postsmerging-topic-input');
 		this.$add = $container.find('.postsmerging-topic-add');
 		this.$feedback = $container.find('.postsmerging-topic-feedback');
@@ -59,16 +61,39 @@
 			self.sync();
 		});
 
+		this.$filter.on('input', function() {
+			self.applyFilter();
+		});
+
+		this.$filter.on('keydown', function(event) {
+			if (event.which === 13) {
+				event.preventDefault();
+			}
+		});
+
+		this.$selectAll.on('click', function(event) {
+			event.preventDefault();
+			self.setAllChecked(true);
+		});
+
+		this.$deselectAll.on('click', function(event) {
+			event.preventDefault();
+			self.setAllChecked(false);
+		});
+
 		this.$form.on('reset', function() {
 			window.setTimeout(function() {
 				self.$list.html(self.initialList);
 				self.$textarea.val(self.initialValue);
+				self.$filter.val('');
 				self.showFeedback('', false);
 				self.sync();
+				self.applyFilter();
 			}, 0);
 		});
 
 		this.sync();
+		this.applyFilter();
 		this.$container.addClass('postsmerging-topics-js');
 	};
 
@@ -146,6 +171,8 @@
 		this.$list.append($row);
 		this.sync();
 		this.scrollToRow($row);
+		this.$filter.val('');
+		this.applyFilter();
 	};
 
 	TopicPicker.prototype.addPlaceholder = function(topicId) {
@@ -171,12 +198,41 @@
 		this.$list.append($row);
 		this.sync();
 		this.scrollToRow($row);
+		this.$filter.val('');
+		this.applyFilter();
 	};
 
 	TopicPicker.prototype.scrollToRow = function($row) {
 		if ($row[0] && $row[0].scrollIntoView) {
 			$row[0].scrollIntoView(false);
 		}
+	};
+
+	TopicPicker.prototype.setAllChecked = function(checked) {
+		this.$list.find('.postsmerging-topic-checkbox').prop('checked', checked);
+		this.sync();
+	};
+
+	TopicPicker.prototype.applyFilter = function() {
+		var query = String(this.$filter.val()).toLowerCase().replace(/^\s+|\s+$/g, '');
+		var visible = 0;
+		var total = 0;
+
+		this.$list.find('.postsmerging-topic-row').each(function() {
+			var $row = $(this);
+			var topicId = String($row.attr('data-topic-id') || '');
+			var title = $row.find('.postsmerging-topic-title').text().toLowerCase();
+			var match = !query || topicId.indexOf(query) !== -1 || title.indexOf(query) !== -1;
+
+			$row.toggle(match);
+			total++;
+			if (match) {
+				visible++;
+			}
+		});
+
+		this.$list.find('.postsmerging-topics-empty').toggle(total === 0);
+		this.$list.find('.postsmerging-topics-nomatch').toggle(!!query && total > 0 && visible === 0);
 	};
 
 	TopicPicker.prototype.showFeedback = function(message, isError) {
@@ -204,7 +260,7 @@
 		});
 
 		this.$textarea.val(ids.join(','));
-		this.$empty.toggle(this.$list.find('.postsmerging-topic-row').length === 0);
+		this.$list.find('.postsmerging-topics-empty').toggle(this.$list.find('.postsmerging-topic-row').length === 0);
 	};
 
 	$(function() {
