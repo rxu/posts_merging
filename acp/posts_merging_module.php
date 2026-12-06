@@ -102,7 +102,7 @@ class posts_merging_module
 
 		if ($submit)
 		{
-			$excluded_forums = $this->parse_id_array($request->variable('postsmerging_excluded_forums', []));
+			$excluded_forums = $this->parse_id_array($request->variable('postsmerging_excluded_forums', ['']));
 			if ($excluded_forums === null)
 			{
 				$error[] = $language->lang('MERGE_NO_FORUMS_INVALID');

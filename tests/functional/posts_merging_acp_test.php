@@ -106,13 +106,13 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$this->login();
 		$this->admin_login();
 
-		self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging&action=topic_lookup&topic_id=1");
+		self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging&action=topic_lookup&topic_id=1", [], false);
 		$data = json_decode(self::$client->getResponse()->getContent(), true);
 
 		$this->assertTrue($data['success']);
 		$this->assertSame(1, $data['topic']['topic_id']);
 
-		self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging&action=topic_lookup&topic_id=999999");
+		self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging&action=topic_lookup&topic_id=999999", [], false);
 		$data = json_decode(self::$client->getResponse()->getContent(), true);
 
 		$this->assertFalse($data['success']);
