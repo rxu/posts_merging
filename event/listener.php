@@ -44,22 +44,22 @@ class listener implements EventSubscriberInterface
 	/** @var \phpbb\user */
 	protected $user;
 
+	/** @var \phpbb\db\driver\driver_interface */
+	protected $db;
+
 	/** @var \rxu\postsmerging\core\helper */
 	protected $helper;
+
+	/** @var array */
+	protected $merge_data = [];
 
 	/** @var string tables.postsmerging */
 	protected $postsmerging_table;
 
-	/** @var string phpbb_root_path */
-	protected $phpbb_root_path;
-
-	/** @var string phpEx */
-	protected $php_ext;
-
 	/** @var \phpbb\request\type_cast_helper_interface type_cast_helper */
 	protected $type_cast_helper;
 
-	/** @var int merge_interval */
+	/** @var int postsmerging_interval in seconds */
 	protected $merge_interval;
 
 	/**
@@ -75,9 +75,8 @@ class listener implements EventSubscriberInterface
 	 * @param \phpbb\template\template                  $template              Template object
 	 * @param \phpbb\user                               $user                  User object
 	 * @param \rxu\postsmerging\core\helper             $helper                The extension helper object
+	 * @param \phpbb\db\driver\driver_interface         $db                    DBAL object
 	 * @param string                                    $postsmerging_table    tables.postsmerging
-	 * @param string                                    $phpbb_root_path       phpbb_root_path
-	 * @param string                                    $php_ext               phpEx
 	 * @param \phpbb\request\type_cast_helper_interface $type_cast_helper      The type cast helper object
 	 */
 	public function __construct(
@@ -91,10 +90,9 @@ class listener implements EventSubscriberInterface
 		\phpbb\template\template $template,
 		\phpbb\user $user,
 		\rxu\postsmerging\core\helper $helper,
+		\phpbb\db\driver\driver_interface $db,
 		$postsmerging_table,
-		$phpbb_root_path,
-		$php_ext,
-		\phpbb\request\type_cast_helper_interface $type_cast_helper = null
+		?\phpbb\request\type_cast_helper_interface $type_cast_helper = null
 	)
 	{
 		$this->auth = $auth;
@@ -107,9 +105,8 @@ class listener implements EventSubscriberInterface
 		$this->template = $template;
 		$this->user = $user;
 		$this->helper = $helper;
+		$this->db = $db;
 		$this->postsmerging_table = $postsmerging_table;
-		$this->phpbb_root_path = $phpbb_root_path;
-		$this->php_ext = $php_ext;
 
 		if ($type_cast_helper)
 		{
@@ -131,6 +128,8 @@ class listener implements EventSubscriberInterface
 			'core.modify_submit_post_data'				=> ['posts_merging', -5],
 			'core.permissions'							=> 'add_permission',
 			'core.posting_modify_template_vars'			=> 'get_posts_merging_option',
+			'core.submit_post_end'						=> 'submit_merge_end',
+			'core.submit_post_modify_sql_data'			=> 'modify_merge_sql_data',
 			'core.viewforum_get_topic_data'				=> 'modify_sql',
 			'core.viewforum_modify_topicrow'			=> 'modify_topic_last_post_time',
 			'core.viewtopic_get_post_data'				=> 'modify_sql',
@@ -149,12 +148,8 @@ class listener implements EventSubscriberInterface
 	{
 		$mode = $event['mode'];
 		$subject = $event['subject'];
-		$username = $event['username'];
 		$topic_type = $event['topic_type'];
-		$poll = $event['poll'];
 		$data = $event['data'];
-		$update_message = $event['update_message'];
-		$update_search_index = $event['update_search_index'];
 
 		$current_time = time();
 
@@ -196,7 +191,6 @@ class listener implements EventSubscriberInterface
 
 			$data['post_id'] = (int) $merge_post_data['post_id'];
 			$merge_post_data['post_attachment'] = ($total_attachments_count) ? 1 : 0;
-			$post_visibility = $merge_post_data['post_visibility'];
 
 			// Decode old message and addon
 			$merge_post_data['post_text'] = $this->helper->prepare_text_for_merge($merge_post_data);
@@ -255,9 +249,11 @@ class listener implements EventSubscriberInterface
 			// Make sure the message is safe
 			$this->type_cast_helper->recursive_set_var($merge_post_data['post_text'], '', true);
 
-			//Prepare post for submit
+			// Prepare post for submit.
+			// The merged message is stored as one post, so use the display
+			// options submitted with the new post for the whole message.
 			$options = '';
-			$warn_msg = generate_text_for_storage($merge_post_data['post_text'], $merge_post_data['bbcode_uid'], $merge_post_data['bbcode_bitfield'], $options, $merge_post_data['enable_bbcode'], $merge_post_data['enable_magic_url'], $merge_post_data['enable_smilies']);
+			$warn_msg = generate_text_for_storage($merge_post_data['post_text'], $merge_post_data['bbcode_uid'], $merge_post_data['bbcode_bitfield'], $options, $data['enable_bbcode'], $data['enable_urls'], $data['enable_smilies']);
 
 			// If $warn_msg is not empty, the merged message does not conform some restrictions
 			// In this case we simply don't merge and return back to the function submit_post()
@@ -266,35 +262,167 @@ class listener implements EventSubscriberInterface
 				return;
 			}
 
-			// Keep original post time to save it later within the post_created field
-			// Update post time with the current time and submit post to the database
-			$merge_post_data['original_post_time'] = $merge_post_data['post_time'];
-			$merge_post_data['post_time'] = $data['post_time'] = $current_time;
-			$this->helper->submit_post_to_database($merge_post_data);
+			// Prepare data for the core edit path. The target post is edited
+			// through submit_post('edit'), so core handles attachments, search,
+			// read tracking, drafts, topic watch and submit_post_end.
+			$data['post_id'] = (int) $merge_post_data['post_id'];
+			$data['poster_id'] = (int) $merge_post_data['poster_id'];
+			$data['topic_id'] = (int) $merge_post_data['topic_id'];
+			$data['forum_id'] = (int) $merge_post_data['forum_id'];
+			$data['topic_title'] = $merge_post_data['topic_title'];
+			$data['topic_first_post_id'] = (int) $merge_post_data['topic_first_post_id'];
+			$data['topic_last_post_id'] = (int) $merge_post_data['topic_last_post_id'];
+			$data['topic_posts_approved'] = (int) $merge_post_data['topic_posts_approved'];
+			$data['topic_posts_unapproved'] = (int) $merge_post_data['topic_posts_unapproved'];
+			$data['topic_posts_softdeleted'] = (int) $merge_post_data['topic_posts_softdeleted'];
+			$data['topic_visibility'] = (int) $merge_post_data['topic_visibility'];
+			$data['post_visibility'] = (int) $merge_post_data['post_visibility'];
+			$data['topic_type'] = (int) $merge_post_data['topic_type'];
+			$data['topic_time_limit'] = (int) $merge_post_data['topic_time_limit'];
+			$data['topic_status'] = (int) $merge_post_data['topic_status'];
+			$data['icon_id'] = (int) $merge_post_data['icon_id'];
+			$data['post_edit_locked'] = (int) $merge_post_data['post_edit_locked'];
+			$data['enable_indexing'] = (bool) $merge_post_data['enable_indexing'];
+			$data['post_subject'] = $merge_post_data['post_subject'];
+			$data['message'] = $merge_post_data['post_text'];
+			$data['message_md5'] = md5($merge_post_data['post_text']);
+			$data['bbcode_uid'] = $merge_post_data['bbcode_uid'];
+			$data['bbcode_bitfield'] = $merge_post_data['bbcode_bitfield'];
+			$data['post_time'] = $current_time;
+			$data['post_edit_reason'] = '';
+			$data['post_edit_user'] = 0;
+			$data['topic_attachment'] = (int) $merge_post_data['topic_attachment'];
+			$data['post_attachment'] = ($total_attachments_count) ? 1 : 0;
 
-			// Submit attachments
-			$this->helper->submit_attachments($data);
+			// Turn the reply into an edit of the previous post and let core
+			// finish the submission. Do not redirect from this event.
+			$event['mode'] = 'edit';
+			$event['subject'] = $merge_post_data['post_subject'];
+			$event['topic_type'] = (int) $merge_post_data['topic_type'];
+			$event['data'] = $data;
 
-			// Update read tracking
-			$this->helper->update_read_tracking($data);
+			$this->merge_data = [
+				'active'				=> true,
+				'post_id'				=> (int) $merge_post_data['post_id'],
+				'original_post_time'	=> (int) $merge_post_data['post_time'],
+				'has_original_time'		=> !is_null($merge_post_data['post_created']),
+				'post_attachment'		=> ($total_attachments_count) ? 1 : 0,
+				'topic_attachment'		=> (int) $merge_post_data['topic_attachment'],
+				'current_time'			=> $current_time,
+				'subject'				=> $merge_post_data['post_subject'],
+				'poster_id'				=> (int) $merge_post_data['poster_id'],
+				'original_mode'			=> $mode,
+				'original_subject'		=> $subject,
+				'original_topic_type'	=> $topic_type,
+			];
+		}
+	}
 
-			// If a username was supplied or the poster is a guest, we will use the supplied username.
-			// Doing it this way we can use "...post by guest-username..." in notifications when
-			// "guest-username" is supplied or ommit the username if it is not.
-			$username = ($username !== '' || !$this->user->data['is_registered']) ? $username : $this->user->data['username'];
+	/**
+	 * Add merge-specific updates to the SQL data built by core.
+	 *
+	 * @param \phpbb\event\data	$event	Event object
+	 */
+	public function modify_merge_sql_data($event)
+	{
+		if (empty($this->merge_data['active']))
+		{
+			return;
+		}
 
-			// Send Notifications
-			// Despite the post_id is the same and users who've been already notified
-			// won't be notified again about the same post_id, we send notifications
-			// for new users possibly subscribed to it
-			$notification_data = array_merge($merge_post_data, [
-				'topic_title'	=> (isset($merge_post_data['topic_title'])) ? $merge_post_data['topic_title'] : $subject,
+		$sql_data = $event['sql_data'];
+		$post_mode = $event['post_mode'];
+		$current_time = (int) $this->merge_data['current_time'];
+		$post_id = (int) $this->merge_data['post_id'];
+		$poster_id = (int) $this->merge_data['poster_id'];
+		$subject = $this->merge_data['subject'];
+		$topic_attachment = ($this->merge_data['post_attachment'] || $this->merge_data['topic_attachment']) ? 1 : 0;
+
+		$sql_data[POSTS_TABLE]['sql']['post_time'] = $current_time;
+		$sql_data[POSTS_TABLE]['sql']['post_attachment'] = (int) $this->merge_data['post_attachment'];
+
+		$sql_data[TOPICS_TABLE]['stat'][] = 'topic_last_post_time = ' . $current_time;
+		$sql_data[TOPICS_TABLE]['stat'][] = 'topic_attachment = ' . $topic_attachment;
+		$sql_data[TOPICS_TABLE]['stat'][] = 'topic_bumped = 0';
+		$sql_data[TOPICS_TABLE]['stat'][] = 'topic_bumper = 0';
+
+		// The topic view time is updated by core for edit_topic/edit_first_post.
+		if (!in_array($post_mode, ['edit_topic', 'edit_first_post'], true))
+		{
+			$sql_data[TOPICS_TABLE]['stat'][] = 'topic_last_view_time = ' . $current_time;
+		}
+
+		$sql_data[FORUMS_TABLE]['stat'][] = 'forum_last_post_id = ' . $post_id;
+		$sql_data[FORUMS_TABLE]['stat'][] = 'forum_last_post_time = ' . $current_time;
+		$sql_data[FORUMS_TABLE]['stat'][] = "forum_last_post_subject = '" . $this->db->sql_escape($subject) . "'";
+		$sql_data[FORUMS_TABLE]['stat'][] = 'forum_last_poster_id = ' . $poster_id;
+		$sql_data[FORUMS_TABLE]['stat'][] = "forum_last_poster_name = '" . $this->db->sql_escape($this->user->data['username']) . "'";
+		$sql_data[FORUMS_TABLE]['stat'][] = "forum_last_poster_colour = '" . $this->db->sql_escape($this->user->data['user_colour']) . "'";
+
+		$sql_data[USERS_TABLE]['stat'][] = 'user_lastpost_time = ' . $current_time;
+
+		// When the target post is the first post of the topic, core builds
+		// topic title/type/poster/poll data from the edit form. A merge must
+		// not change the existing topic metadata, so drop those fields.
+		if (in_array($post_mode, ['edit_topic', 'edit_first_post'], true))
+		{
+			unset(
+				$sql_data[TOPICS_TABLE]['sql']['topic_title'],
+				$sql_data[TOPICS_TABLE]['sql']['topic_first_poster_name'],
+				$sql_data[TOPICS_TABLE]['sql']['topic_type'],
+				$sql_data[TOPICS_TABLE]['sql']['topic_time_limit'],
+				$sql_data[TOPICS_TABLE]['sql']['poll_title'],
+				$sql_data[TOPICS_TABLE]['sql']['poll_start'],
+				$sql_data[TOPICS_TABLE]['sql']['poll_max_options'],
+				$sql_data[TOPICS_TABLE]['sql']['poll_length'],
+				$sql_data[TOPICS_TABLE]['sql']['poll_vote_change']
+			);
+		}
+
+		if (!$this->merge_data['has_original_time'])
+		{
+			$this->helper->store_original_post_time($post_id, (int) $this->merge_data['original_post_time']);
+		}
+
+		$event['sql_data'] = $sql_data;
+	}
+
+	/**
+	 * Finish a merged post submission.
+	 *
+	 * Core has already processed the post as an edit. A merged reply should
+	 * still notify subscribers and register the "posted" read state like a
+	 * normal reply, so restore those parts of the reply flow here.
+	 *
+	 * @param \phpbb\event\data	$event	Event object
+	 */
+	public function submit_merge_end($event)
+	{
+		if (empty($this->merge_data['active']))
+		{
+			return;
+		}
+
+		$data = $event['data'];
+		$post_visibility = (int) $event['post_visibility'];
+
+		if ($post_visibility == ITEM_APPROVED)
+		{
+			$mode = $this->merge_data['original_mode'];
+			$poster_id = (int) $data['poster_id'];
+			$username = ($event['username'] !== '' || !$this->user->data['is_registered']) ? $event['username'] : $this->user->data['username'];
+
+			$notification_data = array_merge($data, [
+				'topic_title'	=> (isset($data['topic_title'])) ? $data['topic_title'] : $event['subject'],
 				'post_username'	=> $username,
-				'post_subject'	=> $subject,
+				'poster_id'		=> $poster_id,
+				'post_text'		=> $data['message'],
+				'post_time'		=> (int) $data['post_time'],
+				'post_subject'	=> $event['subject'],
 			]);
 
 			$data_ary = $data;
-			$poster_id = ($mode == 'edit') ? $data_ary['poster_id'] : (int) $this->user->data['user_id'];
+
 			/**
 			 * This event allows you to modify the notification data upon submission
 			 *
@@ -315,56 +443,60 @@ class listener implements EventSubscriberInterface
 
 			$data = $data_ary;
 
-			$this->notification_manager->add_notifications(array(
+			$this->notification_manager->add_notifications([
 				'notification.type.quote',
 				'notification.type.bookmark',
 				'notification.type.post',
-			), $notification_data);
-
-			// Update search index
-			$this->helper->update_search_index($merge_post_data);
-
-			//Generate redirection URL and redirecting
-			$params = $add_anchor = '';
-			$params .= '&amp;t=' . $data['topic_id'];
-			$params .= '&amp;p=' . $data['post_id'];
-			$add_anchor = '#p' . $data['post_id'];
-			$url = "{$this->phpbb_root_path}viewtopic.$this->php_ext";
-			$url = append_sid($url, 'f=' . (int) $data['forum_id'] . $params) . $add_anchor;
-
-			/**
-			 * Modify the data for post submitting
-			 *
-			 * @event rxu.postsmerging.posts_merging_end
-			 * @var	string	mode				Variable containing posting mode value
-			 * @var	string	subject				Variable containing post subject value
-			 * @var	string	username			Variable containing post author name
-			 * @var	int		topic_type			Variable containing topic type value
-			 * @var	array	poll				Array with the poll data for the post
-			 * @var	array	data				Array with the data for the post
-			 * @var	int		post_visibility		Variable containing the post visibility
-			 * @var	bool	update_message		Flag indicating if the post will be updated
-			 * @var	bool	update_search_index	Flag indicating if the search index will be updated
-			 * @var	string	url					The "Return to topic" URL
-			 * @since 2.0.0
-			 * @changed 2.1.1					Add post_visibility variable
-			 */
-			$vars = [
-				'mode',
-				'subject',
-				'username',
-				'topic_type',
-				'poll',
-				'data',
-				'post_visibility',
-				'update_message',
-				'update_search_index',
-				'url',
-			];
-			extract($this->phpbb_dispatcher->trigger_event('rxu.postsmerging.posts_merging_end', compact($vars)));
-
-			redirect($url);
+				'notification.type.forum',
+			], $notification_data);
 		}
+
+		// Core skips markread('post') for edit mode.
+		markread('post', (int) $data['forum_id'], (int) $data['topic_id'], (int) $data['post_time']);
+
+		$mode = $this->merge_data['original_mode'];
+		$subject = $this->merge_data['original_subject'];
+		$username = $event['username'];
+		$topic_type = $this->merge_data['original_topic_type'];
+		$poll = $event['poll'];
+		$update_message = $event['update_message'];
+		$update_search_index = $event['update_search_index'];
+		$url = $event['url'];
+
+		/**
+		 * Modify the data for post submitting
+		 *
+		 * @event rxu.postsmerging.posts_merging_end
+		 * @var	string	mode				Variable containing posting mode value
+		 * @var	string	subject				Variable containing post subject value
+		 * @var	string	username			Variable containing post author name
+		 * @var	int		topic_type			Variable containing topic type value
+		 * @var	array	poll				Array with the poll data for the post
+		 * @var	array	data				Array with the data for the post
+		 * @var	int		post_visibility		Variable containing post visibility
+		 * @var	bool	update_message		Flag indicating if the post will be updated
+		 * @var	bool	update_search_index	Flag indicating if the search index will be updated
+		 * @var	string	url					The "Return to topic" URL
+		 * @since 2.0.0
+		 * @changed 2.1.1					Add post_visibility variable
+		 */
+		$vars = [
+			'mode',
+			'subject',
+			'username',
+			'topic_type',
+			'poll',
+			'data',
+			'post_visibility',
+			'update_message',
+			'update_search_index',
+			'url',
+		];
+		extract($this->phpbb_dispatcher->trigger_event('rxu.postsmerging.posts_merging_end', compact($vars)));
+
+		$event['url'] = $url;
+
+		$this->merge_data = [];
 	}
 
 	/**
@@ -433,7 +565,7 @@ class listener implements EventSubscriberInterface
 	{
 		$row = $event['row'];
 		$rowset = $event['rowset_data'];
-		$rowset = array_merge($rowset, ['post_created'	=> !is_null($row['post_created']) ? $row['post_created'] : 0]);
+		$rowset = array_merge($rowset, ['post_created'	=> (isset($row['post_created']) && !is_null($row['post_created'])) ? (int) $row['post_created'] : 0]);
 		$event['rowset_data'] = $rowset;
 	}
 
@@ -447,8 +579,9 @@ class listener implements EventSubscriberInterface
 		$view = $this->request->variable('view', '');
 		$row = $event['row'];
 		$post_row = $event['post_row'];
-		$post_time = ($row['post_created']) ?: $row['post_time'];
+		$post_time = (!empty($row['post_created'])) ? (int) $row['post_created'] : (int) $row['post_time'];
 		$post_row['POST_DATE'] = $this->user->format_date($post_time, false, ($view == 'print') ? true : false);
+		$post_row['POST_DATE_RFC3339'] = gmdate(DATE_RFC3339, $post_time);
 		$event['post_row'] = $post_row;
 	}
 

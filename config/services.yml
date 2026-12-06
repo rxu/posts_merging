@@ -15,9 +15,8 @@ services:
             - '@template'
             - '@user'
             - '@rxu.postsmerging.helper'
+            - '@dbal.conn'
             - '%tables.postsmerging%'
-            - '%core.root_path%'
-            - '%core.php_ext%'
         tags:
             - { name: event.listener }
     rxu.postsmerging.helper:
@@ -26,8 +25,6 @@ services:
             - '@config'
             - '@dbal.conn'
             - '@auth'
-            - '@user'
-            - '@dispatcher'
             - '%core.root_path%'
             - '%core.php_ext%'
             - '%tables.postsmerging%'
