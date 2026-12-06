@@ -20,41 +20,355 @@ class posts_merging_test extends \phpbb_functional_test_case
 		return ['rxu/postsmerging'];
 	}
 
+	protected function setUp(): void
+	{
+		parent::setUp();
+
+		$this->reset_extension_config();
+		$this->login();
+	}
+
+	protected function tearDown(): void
+	{
+		$this->reset_extension_config();
+
+		parent::tearDown();
+	}
+
+	protected function reset_extension_config()
+	{
+		$this->set_extension_config('postsmerging_interval', '3', false);
+		$this->set_extension_config('postsmerging_excluded_forums', '', false);
+		$this->set_extension_config('postsmerging_excluded_topics', '', false);
+		$this->set_extension_config_text('postsmerging_separator_text', '{L_MERGE_SEPARATOR}', false);
+		$this->purge_cache();
+	}
+
+	protected function set_extension_config($name, $value, $purge = true)
+	{
+		$db = self::get_db();
+		$sql = 'UPDATE ' . CONFIG_TABLE . "
+			SET config_value = '" . $db->sql_escape((string) $value) . "'
+			WHERE config_name = '" . $db->sql_escape($name) . "'";
+		$db->sql_query($sql);
+
+		if ($purge)
+		{
+			$this->purge_cache();
+		}
+	}
+
+	protected function set_extension_config_text($name, $value, $purge = true)
+	{
+		$db = self::get_db();
+		$sql = 'UPDATE ' . CONFIG_TEXT_TABLE . "
+			SET config_value = '" . $db->sql_escape((string) $value) . "'
+			WHERE config_name = '" . $db->sql_escape($name) . "'";
+		$db->sql_query($sql);
+
+		if ($purge)
+		{
+			$this->purge_cache();
+		}
+	}
+
+	protected function get_post($post_id)
+	{
+		$db = self::get_db();
+		$sql = 'SELECT * FROM ' . POSTS_TABLE . '
+			WHERE post_id = ' . (int) $post_id;
+		$result = $db->sql_query($sql);
+		$row = $db->sql_fetchrow($result);
+		$db->sql_freeresult($result);
+
+		return $row;
+	}
+
+	protected function get_topic_posts($topic_id)
+	{
+		$db = self::get_db();
+		$sql = 'SELECT * FROM ' . POSTS_TABLE . '
+			WHERE topic_id = ' . (int) $topic_id . '
+			ORDER BY post_id ASC';
+		$result = $db->sql_query($sql);
+		$rows = $db->sql_fetchrowset($result);
+		$db->sql_freeresult($result);
+
+		return $rows;
+	}
+
+	protected function get_topic($topic_id)
+	{
+		$db = self::get_db();
+		$sql = 'SELECT * FROM ' . TOPICS_TABLE . '
+			WHERE topic_id = ' . (int) $topic_id;
+		$result = $db->sql_query($sql);
+		$row = $db->sql_fetchrow($result);
+		$db->sql_freeresult($result);
+
+		return $row;
+	}
+
+	protected function get_merging_row($post_id)
+	{
+		$db = self::get_db();
+		$sql = 'SELECT * FROM ' . self::$config['table_prefix'] . 'postsmerging
+			WHERE post_id = ' . (int) $post_id;
+		$result = $db->sql_query($sql);
+		$row = $db->sql_fetchrow($result);
+		$db->sql_freeresult($result);
+
+		return $row;
+	}
+
+	protected function reply_to_topic($topic_id, $message, $subject = null, array $additional_form_data = [])
+	{
+		$crawler = self::request('GET', "posting.php?mode=reply&f=2&t={$topic_id}&sid={$this->sid}");
+		$form = $crawler->selectButton('Submit')->form();
+
+		$form_data = array_merge([
+			'message'	=> $message,
+		], $additional_form_data);
+
+		if (!is_null($subject))
+		{
+			$form_data['subject'] = $subject;
+		}
+
+		$form->setValues($form_data);
+
+		return self::submit($form);
+	}
+
 	public function test_merging_posts()
 	{
-		$this->login();
+		$topic = $this->create_topic(2, 'Test merging topic', 'This is the first test topic posted by the testing framework.');
+		$original_post = $this->get_post($topic['post_id']);
 
-		// Create a topic
-		$post = $this->create_topic(2, 'Test Topic 1', 'This is a first test topic posted by the testing framework.');
+		// Move the original post back in time so the merged post time must change.
+		$original_time = (int) $original_post['post_time'] - 120;
+		$db = self::get_db();
+		$db->sql_query('UPDATE ' . POSTS_TABLE . "
+			SET post_time = $original_time
+			WHERE post_id = " . (int) $topic['post_id']);
+		$db->sql_query('UPDATE ' . TOPICS_TABLE . "
+			SET topic_last_post_time = $original_time
+			WHERE topic_id = " . (int) $topic['topic_id']);
+		$original_post['post_time'] = $original_time;
 
-		// Now test actual posts merging
-		$crawler = self::request('GET', "posting.php?mode=reply&f=2&t={$post['topic_id']}&sid={$this->sid}");
-		$form = $crawler->selectButton('Submit')->form();
-		$form->setValues(['message' => 'This is a post which SHOULD BE merged with the previous one.']);
-		$crawler = self::submit($form);
-
+		$crawler = $this->reply_to_topic($topic['topic_id'], 'This is a post which SHOULD BE merged with the previous one.');
 		$this->assertStringContainsString('Added after', $crawler->filter('html')->text());
+
+		$posts = $this->get_topic_posts($topic['topic_id']);
+		$this->assertCount(1, $posts);
+
+		$post = $posts[0];
+		$this->assertSame((int) $topic['post_id'], (int) $post['post_id']);
+		$this->assertStringContainsString('This is the first test topic', $post['post_text']);
+		$this->assertStringContainsString('SHOULD BE merged', $post['post_text']);
+		$this->assertStringContainsString('Added after', $post['post_text']);
+		$this->assertGreaterThan((int) $original_post['post_time'], (int) $post['post_time']);
+
+		// The original post time is preserved in the extension table.
+		$merging_row = $this->get_merging_row($topic['post_id']);
+		$this->assertNotEmpty($merging_row);
+		$this->assertSame((int) $original_post['post_time'], (int) $merging_row['post_created']);
+
+		// Editing through submit_post() must refresh the topic and forum data.
+		$topic_row = $this->get_topic($topic['topic_id']);
+		$this->assertSame((int) $post['post_time'], (int) $topic_row['topic_last_post_time']);
+
+		// Read tracking is restored for the merged reply.
+		$db = self::get_db();
+		$sql = 'SELECT user_lastpost_time
+			FROM ' . USERS_TABLE . "
+			WHERE username = 'admin'";
+		$result = $db->sql_query($sql);
+		$this->assertSame((int) $post['post_time'], (int) $db->sql_fetchfield('user_lastpost_time'));
+		$db->sql_freeresult($result);
+
+		$sql = 'SELECT COUNT(*) AS num_rows
+			FROM ' . TOPICS_POSTED_TABLE . '
+			WHERE user_id = (SELECT user_id FROM ' . USERS_TABLE . " WHERE username = 'admin')
+				AND topic_id = " . (int) $topic['topic_id'];
+		$result = $db->sql_query($sql);
+		$this->assertSame(1, (int) $db->sql_fetchfield('num_rows'));
+		$db->sql_freeresult($result);
+
+		// The post date is displayed using the original post time.
+		$crawler = self::request('GET', "viewtopic.php?f=2&t={$topic['topic_id']}&sid={$this->sid}");
+		$this->assertStringContainsString('SHOULD BE merged', $crawler->filter('html')->text());
+		$this->assertSame(
+			gmdate(DATE_RFC3339, (int) $original_post['post_time']),
+			$crawler->filter('p.author time')->first()->attr('datetime')
+		);
+
+		// The forum and topic lists use the original post time as well.
+		$crawler = self::request('GET', "viewforum.php?f=2&sid={$this->sid}");
+		$last_post_times = $crawler->filter('time')->each(function ($node) {
+			return $node->attr('datetime');
+		});
+		$this->assertContains(gmdate(DATE_RFC3339, (int) $original_post['post_time']), $last_post_times);
 	}
 
 	public function test_ignore_merging_posts()
 	{
-		$this->login();
+		$topic = $this->create_topic(2, 'Test ignoring merging', 'This is the first test topic posted by the testing framework.');
 
-		// Create a topic
-		$post = $this->create_topic(2, 'Test Topic 2', 'This is a second test topic posted by the testing framework.');
-
-		// Test the ignore option checkbox is present
-		$crawler = self::request('GET', "posting.php?mode=reply&f=2&t={$post['topic_id']}&sid={$this->sid}");
+		// Test the ignore option checkbox is present.
+		$crawler = self::request('GET', "posting.php?mode=reply&f=2&t={$topic['topic_id']}&sid={$this->sid}");
 		$this->assertStringContainsString('Do not merge with previous post', $crawler->filter('html')->text());
 
-		// Test option to ignore merging posts
-		$form = $crawler->selectButton('Submit')->form();
-		$form->setValues([
-			'message' => 'This is a post which SHOULD NOT BE merged with the previous one.',
+		// Test option to ignore merging posts.
+		$crawler = $this->reply_to_topic($topic['topic_id'], 'This is a post which SHOULD NOT BE merged with the previous one.', null, [
 			'posts_merging_option' => true,
 		]);
-		$crawler = self::submit($form);
+		$this->assertStringContainsString('SHOULD NOT BE merged', $crawler->filter('html')->text());
+		$this->assertStringNotContainsString('Added after', $crawler->filter('html')->text());
 
-		$this->assertStringNotContainsString('Added in', $crawler->filter('html')->text());
+		$posts = $this->get_topic_posts($topic['topic_id']);
+		$this->assertCount(2, $posts);
+		$this->assertStringNotContainsString('Added after', $posts[1]['post_text']);
+		$this->assertStringContainsString('SHOULD NOT BE merged', $posts[1]['post_text']);
+		$this->assertEmpty($this->get_merging_row($posts[0]['post_id']));
+	}
+
+	public function test_merging_into_last_post()
+	{
+		$topic = $this->create_topic(2, 'Test merging into last post', 'This is the first post.');
+		$second_post = $this->create_post(2, $topic['topic_id'], 'Re: Test merging into last post', 'This is the second post and must not be merged.', [
+			'posts_merging_option' => true,
+		]);
+
+		$crawler = $this->reply_to_topic($topic['topic_id'], 'This is the third post and SHOULD BE merged into the second one.');
+		$this->assertStringContainsString('Added after', $crawler->filter('html')->text());
+
+		$posts = $this->get_topic_posts($topic['topic_id']);
+		$this->assertCount(2, $posts);
+		$this->assertSame((int) $second_post['post_id'], (int) $posts[1]['post_id']);
+		$this->assertStringContainsString('This is the second post', $posts[1]['post_text']);
+		$this->assertStringContainsString('SHOULD BE merged into the second one', $posts[1]['post_text']);
+
+		$merging_row = $this->get_merging_row($second_post['post_id']);
+		$this->assertNotEmpty($merging_row);
+	}
+
+	public function test_topic_metadata_is_preserved_when_merging_into_first_post()
+	{
+		$topic = $this->create_topic(2, 'Original topic title', 'This is the first post.');
+
+		$this->reply_to_topic($topic['topic_id'], 'This is a merged reply with another subject.', 'Another reply subject');
+
+		$posts = $this->get_topic_posts($topic['topic_id']);
+		$this->assertCount(1, $posts);
+
+		$topic_row = $this->get_topic($topic['topic_id']);
+		$this->assertSame('Original topic title', $topic_row['topic_title']);
+		$this->assertSame((int) $topic['post_id'], (int) $topic_row['topic_first_post_id']);
+		$this->assertSame('Original topic title', $posts[0]['post_subject']);
+	}
+
+	public function test_excluded_forum()
+	{
+		$this->set_extension_config('postsmerging_excluded_forums', '2');
+
+		$topic = $this->create_topic(2, 'Test excluded forum', 'This is the first post.');
+		$this->reply_to_topic($topic['topic_id'], 'This reply must not be merged.');
+
+		$posts = $this->get_topic_posts($topic['topic_id']);
+		$this->assertCount(2, $posts);
+		$this->assertStringNotContainsString('Added after', $posts[1]['post_text']);
+	}
+
+	public function test_excluded_topic()
+	{
+		$topic = $this->create_topic(2, 'Test excluded topic', 'This is the first post.');
+		$this->set_extension_config('postsmerging_excluded_topics', (string) $topic['topic_id']);
+
+		$this->reply_to_topic($topic['topic_id'], 'This reply must not be merged.');
+
+		$posts = $this->get_topic_posts($topic['topic_id']);
+		$this->assertCount(2, $posts);
+		$this->assertStringNotContainsString('Added after', $posts[1]['post_text']);
+	}
+
+	public function test_merge_interval_zero_disables_merging()
+	{
+		$this->set_extension_config('postsmerging_interval', '0');
+
+		$topic = $this->create_topic(2, 'Test disabled merging', 'This is the first post.');
+
+		$crawler = self::request('GET', "posting.php?mode=reply&f=2&t={$topic['topic_id']}&sid={$this->sid}");
+		$this->assertStringNotContainsString('Do not merge with previous post', $crawler->filter('html')->text());
+
+		$this->reply_to_topic($topic['topic_id'], 'This reply must not be merged.');
+
+		$posts = $this->get_topic_posts($topic['topic_id']);
+		$this->assertCount(2, $posts);
+		$this->assertStringNotContainsString('Added after', $posts[1]['post_text']);
+	}
+
+	public function test_merge_interval_expired()
+	{
+		$topic = $this->create_topic(2, 'Test expired merge interval', 'This is the first post.');
+
+		$old_time = time() - 3 * 3600 - 120;
+		$db = self::get_db();
+		$db->sql_query('UPDATE ' . POSTS_TABLE . "
+			SET post_time = $old_time
+			WHERE post_id = " . (int) $topic['post_id']);
+		$db->sql_query('UPDATE ' . TOPICS_TABLE . "
+			SET topic_last_post_time = $old_time
+			WHERE topic_id = " . (int) $topic['topic_id']);
+
+		$this->reply_to_topic($topic['topic_id'], 'This reply must not be merged because the interval has expired.');
+
+		$posts = $this->get_topic_posts($topic['topic_id']);
+		$this->assertCount(2, $posts);
+		$this->assertStringNotContainsString('Added after', $posts[1]['post_text']);
+	}
+
+	public function test_different_author_is_not_merged()
+	{
+		$topic = $this->create_topic(2, 'Test different author', 'This is the first post.');
+
+		$this->create_user('other_merge_author');
+		$this->logout();
+		$this->login('other_merge_author');
+
+		$this->reply_to_topic($topic['topic_id'], 'This reply is by another author and must not be merged.');
+
+		$posts = $this->get_topic_posts($topic['topic_id']);
+		$this->assertCount(2, $posts);
+		$this->assertStringNotContainsString('Added after', $posts[1]['post_text']);
+	}
+
+	public function test_merge_creates_forum_notification()
+	{
+		$watcher_username = 'merge_watcher';
+		$watcher_id = $this->create_user($watcher_username);
+
+		$db = self::get_db();
+		$sql = 'INSERT INTO ' . FORUMS_WATCH_TABLE . ' ' . $db->sql_build_array('INSERT', [
+			'forum_id'		=> 2,
+			'user_id'		=> (int) $watcher_id,
+			'notify_status'	=> NOTIFY_YES,
+		]);
+		$db->sql_query($sql);
+
+		$topic = $this->create_topic(2, 'Test merge notifications', 'This is the first post.');
+		$this->reply_to_topic($topic['topic_id'], 'This reply must be merged and must notify forum watchers.');
+
+		$sql = 'SELECT n.notification_id
+			FROM ' . NOTIFICATIONS_TABLE . ' n, ' . NOTIFICATION_TYPES_TABLE . " nt
+			WHERE n.notification_type_id = nt.notification_type_id
+				AND nt.notification_type_name = 'notification.type.forum'
+				AND n.user_id = " . (int) $watcher_id . '
+				AND n.item_parent_id = ' . (int) $topic['topic_id'];
+		$result = $db->sql_query($sql);
+		$notifications = $db->sql_fetchrowset($result);
+		$db->sql_freeresult($result);
+
+		$this->assertCount(1, $notifications);
 	}
 }

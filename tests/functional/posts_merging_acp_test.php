@@ -20,6 +20,23 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		return ['rxu/postsmerging'];
 	}
 
+	protected function tearDown(): void
+	{
+		$this->reset_extension_config();
+
+		parent::tearDown();
+	}
+
+	protected function reset_extension_config()
+	{
+		$db = self::get_db();
+		$db->sql_query('UPDATE ' . CONFIG_TABLE . " SET config_value = '3' WHERE config_name = 'postsmerging_interval'");
+		$db->sql_query('UPDATE ' . CONFIG_TABLE . " SET config_value = '' WHERE config_name = 'postsmerging_excluded_forums'");
+		$db->sql_query('UPDATE ' . CONFIG_TABLE . " SET config_value = '' WHERE config_name = 'postsmerging_excluded_topics'");
+		$db->sql_query('UPDATE ' . CONFIG_TEXT_TABLE . " SET config_value = '{L_MERGE_SEPARATOR}' WHERE config_name = 'postsmerging_separator_text'");
+		$this->purge_cache();
+	}
+
 	public function test_acp_module()
 	{
 		$this->login();
@@ -38,6 +55,37 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$form = $crawler->selectButton('Submit')->form();
 		$crawler = self::submit($form);
 		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
+	}
+
+	public function test_saving_excluded_options()
+	{
+		$this->login();
+		$this->admin_login();
+
+		$this->add_lang_ext('rxu/postsmerging', 'info_acp_posts_merging');
+
+		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging");
+		$form = $crawler->selectButton('Submit')->form();
+		$form->setValues([
+			'config[postsmerging_interval]'		=> '5',
+			'postsmerging_excluded_forums'		=> ['2'],
+			'config[postsmerging_excluded_topics]'	=> '10,11',
+		]);
+		$crawler = self::submit($form);
+		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
+
+		$db = self::get_db();
+		$sql = 'SELECT config_name, config_value
+			FROM ' . CONFIG_TABLE . "
+			WHERE config_name IN ('postsmerging_interval', 'postsmerging_excluded_forums', 'postsmerging_excluded_topics')";
+		$result = $db->sql_query($sql);
+		$config = $db->sql_fetchrowset($result);
+		$db->sql_freeresult($result);
+
+		$config = array_column($config, 'config_value', 'config_name');
+		$this->assertSame('5', $config['postsmerging_interval']);
+		$this->assertSame('2', $config['postsmerging_excluded_forums']);
+		$this->assertSame('10,11', $config['postsmerging_excluded_topics']);
 	}
 
 	public function test_changing_merge_separator()
