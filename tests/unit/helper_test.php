@@ -50,8 +50,10 @@ class helper_test extends \phpbb_test_case
 			['', '', 1, 1, false],
 			['2', '', 2, 1, true],
 			['1,2', '', 2, 1, true],
+			[' 2 , 3 ', '', 3, 1, true],
 			['', '5', 1, 5, true],
 			['', '4,5', 1, 5, true],
+			['', ' 5 ', 1, 5, true],
 			['2,3', '4,5', 6, 7, false],
 		];
 	}

@@ -188,4 +188,35 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$this->assertSame('2', $config['postsmerging_excluded_forums']);
 		$this->assertSame('10,11', $config['postsmerging_excluded_topics']);
 	}
+
+	public function test_invalid_excluded_topics_are_rejected()
+	{
+		$this->login();
+		$this->admin_login();
+
+		$this->add_lang_ext('rxu/postsmerging', 'info_acp_posts_merging');
+
+		$db = self::get_db();
+		$sql = 'SELECT config_value
+			FROM ' . CONFIG_TABLE . "
+			WHERE config_name = 'postsmerging_excluded_topics'";
+		$result = $db->sql_query($sql);
+		$config_value = $db->sql_fetchfield('config_value');
+		$db->sql_freeresult($result);
+
+		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging");
+		$form = $crawler->selectButton('Submit')->form();
+		$form->setValues([
+			'config[postsmerging_interval]'			=> '5',
+			'postsmerging_excluded_forums'			=> ['2'],
+			'config[postsmerging_excluded_topics]'	=> '10,invalid',
+		]);
+		$crawler = self::submit($form);
+
+		$this->assertContainsLang('MERGE_NO_TOPICS_INVALID', $crawler->filter('div[class="errorbox"]')->text());
+
+		$result = $db->sql_query($sql);
+		$this->assertSame($config_value, $db->sql_fetchfield('config_value'));
+		$db->sql_freeresult($result);
+	}
 }

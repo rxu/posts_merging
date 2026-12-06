@@ -62,7 +62,7 @@ class posts_merging_module
 				'legend1'	=> 'GENERAL_OPTIONS',
 					'postsmerging_interval'			=> ['lang' => 'MERGE_INTERVAL', 'validate' => 'int:0', 'type' => 'number:0:9999', 'explain' => true, 'append' => ' ' . $language->lang('HOURS')],
 					'postsmerging_excluded_forums'	=> ['lang' => 'MERGE_NO_FORUMS', 'validate' => 'string', 'type' => 'custom', 'method' => 'select_merge_no_forums', 'explain' => true],
-					'postsmerging_excluded_topics'	=> ['lang' => 'MERGE_NO_TOPICS', 'validate' => 'string', 'type' => 'text:5:255', 'explain' => true],
+					'postsmerging_excluded_topics'	=> ['lang' => 'MERGE_NO_TOPICS', 'validate' => 'string', 'type' => 'textarea:5:60', 'explain' => true],
 			],
 		];
 
@@ -73,8 +73,30 @@ class posts_merging_module
 
 		$this->new_config = $config;
 		$cfg_array = $request->is_set('config') ? $request->variable('config', ['' => ''], true) : $this->new_config;
-		$cfg_array['postsmerging_excluded_forums'] = ($submit) ? implode(',', $request->variable('postsmerging_excluded_forums', ['' => ''])) : $cfg_array['postsmerging_excluded_forums'];
 		$error = [];
+
+		if ($submit)
+		{
+			$excluded_forums = $this->parse_id_list($request->variable('postsmerging_excluded_forums', []));
+			if ($excluded_forums === null)
+			{
+				$error[] = $language->lang('MERGE_NO_FORUMS_INVALID');
+			}
+			else
+			{
+				$cfg_array['postsmerging_excluded_forums'] = $excluded_forums;
+			}
+
+			$excluded_topics = $this->parse_id_list(isset($cfg_array['postsmerging_excluded_topics']) ? $cfg_array['postsmerging_excluded_topics'] : '');
+			if ($excluded_topics === null)
+			{
+				$error[] = $language->lang('MERGE_NO_TOPICS_INVALID');
+			}
+			else
+			{
+				$cfg_array['postsmerging_excluded_topics'] = $excluded_topics;
+			}
+		}
 
 		// We validate the complete config if wished
 		validate_config_vars($display_vars['vars'], $cfg_array, $error);
@@ -434,6 +456,42 @@ class posts_merging_module
 			default:
 				return 'MERGE_SEPARATOR_USE_NONE';
 		}
+	}
+
+	/**
+	 * Validate and normalize a list of integer IDs.
+	 *
+	 * @param array|string $values Comma-separated string or array of values
+	 *
+	 * @return string|null Comma-separated list of IDs, or null if the data is invalid
+	 */
+	protected function parse_id_list($values)
+	{
+		$ids = [];
+		$values = is_array($values) ? $values : preg_split('/[\s,]+/', (string) $values, -1, PREG_SPLIT_NO_EMPTY);
+
+		foreach ($values as $value)
+		{
+			if (!is_scalar($value))
+			{
+				return null;
+			}
+
+			$value = trim((string) $value);
+			if ($value === '')
+			{
+				continue;
+			}
+
+			if (!ctype_digit($value) || (int) $value < 1)
+			{
+				return null;
+			}
+
+			$ids[(int) $value] = (int) $value;
+		}
+
+		return implode(',', $ids);
 	}
 
 	function select_merge_no_forums($value, $key)

@@ -12,9 +12,6 @@ namespace rxu\postsmerging\core;
 
 class helper
 {
-	/** @var \phpbb\config\config */
-	protected $config;
-
 	/** @var \phpbb\db\driver\driver_interface */
 	protected $db;
 
@@ -29,6 +26,12 @@ class helper
 
 	/** @var string tables.postsmerging */
 	protected $postsmerging_table;
+
+	/** @var array */
+	protected $excluded_forums = [];
+
+	/** @var array */
+	protected $excluded_topics = [];
 
 	/**
 	 * Constructor
@@ -49,12 +52,13 @@ class helper
 		$postsmerging_table
 	)
 	{
-		$this->config = $config;
 		$this->db = $db;
 		$this->auth = $auth;
 		$this->phpbb_root_path = $phpbb_root_path;
 		$this->php_ext = $php_ext;
 		$this->postsmerging_table = $postsmerging_table;
+		$this->excluded_forums = array_filter(array_map('intval', explode(',', (string) $config['postsmerging_excluded_forums'])));
+		$this->excluded_topics = array_filter(array_map('intval', explode(',', (string) $config['postsmerging_excluded_topics'])));
 	}
 
 	/**
@@ -66,8 +70,8 @@ class helper
 	 */
 	public function excluded_from_merge($data)
 	{
-		return (in_array($data['forum_id'], explode(',', $this->config['postsmerging_excluded_forums']))
-			|| in_array($data['topic_id'], explode(',', $this->config['postsmerging_excluded_topics'])));
+		return (in_array((int) $data['forum_id'], $this->excluded_forums, true)
+			|| in_array((int) $data['topic_id'], $this->excluded_topics, true));
 	}
 
 	/**
