@@ -30,7 +30,7 @@
 			<div class="postsmerging-topic-row{% if topic.S_MISSING %} postsmerging-topic-missing{% endif %}" data-topic-id="{{ topic.TOPIC_ID }}">
 				<span class="postsmerging-topic-id">#{{ topic.TOPIC_ID }}</span>
 				<span class="postsmerging-topic-title">{{ topic.TOPIC_TITLE }}</span>
-				{% if topic.FORUM_NAME %}<span class="postsmerging-topic-forum">{{ topic.FORUM_NAME }}</span>{% endif %}
+				{% if topic.FORUM_NAME %}<span class="postsmerging-topic-forum" title="{{ topic.FORUM_NAME }}">{{ topic.FORUM_NAME }}</span>{% endif %}
 				<button type="button" class="postsmerging-topic-remove"
 					title="{{ lang('MERGE_NO_TOPICS_REMOVE', topic.TOPIC_ID)|e('html_attr') }}"
 					aria-label="{{ lang('MERGE_NO_TOPICS_REMOVE', topic.TOPIC_ID)|e('html_attr') }}">&times;</button>

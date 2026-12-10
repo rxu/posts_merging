@@ -127,6 +127,7 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$this->assertCount(1, $crawler->filter('.postsmerging-topic-row'));
 		$this->assertCount(1, $crawler->filter('.postsmerging-topic-remove'));
 		$this->assertSame('#1', $crawler->filter('.postsmerging-topic-id')->text());
+		$this->assertSame('Your first forum', $crawler->filter('.postsmerging-topic-forum')->attr('title'));
 		$this->assertSame('1', $crawler->filter('textarea[name="config[postsmerging_excluded_topics]"]')->text());
 	}
 

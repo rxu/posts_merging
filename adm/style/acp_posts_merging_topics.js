@@ -295,7 +295,7 @@
 			$('<span>').addClass('postsmerging-topic-suggestion-title').text(topic.topic_title || ('#' + topic.topic_id)).appendTo($item);
 
 			if (topic.forum_name) {
-				$('<span>').addClass('postsmerging-topic-suggestion-forum').text(topic.forum_name).appendTo($item);
+				$('<span>').addClass('postsmerging-topic-suggestion-forum').attr('title', topic.forum_name).text(topic.forum_name).appendTo($item);
 			}
 
 			$('<span>').addClass('postsmerging-topic-suggestion-add').attr('aria-hidden', 'true').text('+').appendTo($item);
@@ -401,7 +401,7 @@
 		$('<span>').addClass('postsmerging-topic-title').text(topic.topic_title || ('#' + id)).appendTo($row);
 
 		if (topic.forum_name) {
-			$('<span>').addClass('postsmerging-topic-forum').text(topic.forum_name).appendTo($row);
+			$('<span>').addClass('postsmerging-topic-forum').attr('title', topic.forum_name).text(topic.forum_name).appendTo($row);
 		}
 
 		$('<button>')
