@@ -3,7 +3,7 @@
  *
  * Posts Merging extension for the phpBB Forum Software package.
  *
- * @copyright (c) 2020, rxu, https://www.phpbbguru.net
+ * @copyright (c) 2026, rxu, https://www.phpbbguru.net
  * @license GNU General Public License, version 2 (GPL-2.0)
  *
  * Dutch translation by Dutch Translators (https://github.com/dutch-translators)
