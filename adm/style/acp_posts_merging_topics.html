@@ -4,8 +4,7 @@
 	data-l-remove="{{ lang('MERGE_NO_TOPICS_REMOVE')|e('html_attr') }}"
 	data-l-already="{{ lang('MERGE_NO_TOPICS_ALREADY_ADDED')|e('html_attr') }}"
 	data-l-no-results="{{ lang('MERGE_NO_TOPICS_NO_RESULTS')|e('html_attr') }}"
-	data-l-error="{{ lang('MERGE_NO_TOPICS_REQUEST_ERROR')|e('html_attr') }}"
-	data-l-clear-confirm="{{ lang('MERGE_NO_TOPICS_CLEAR_CONFIRM')|e('html_attr') }}">
+	data-l-error="{{ lang('MERGE_NO_TOPICS_REQUEST_ERROR')|e('html_attr') }}">
 
 	<div class="postsmerging-topics-search">
 		<input type="text" class="text postsmerging-topic-input"
@@ -44,4 +43,14 @@
 	{% if S_TOPICS_PRESERVED %}<p class="postsmerging-topics-preserved">{{ TOPICS_PRESERVED }}</p>{% endif %}
 
 	<textarea class="postsmerging-topics-textarea" id="{{ TOPICS_FIELD_NAME }}" name="config[{{ TOPICS_FIELD_NAME }}]" rows="3" cols="60">{{ TOPICS_FIELD_VALUE }}</textarea>
+
+	<div class="phpbb_alert" id="postsmerging_clear_confirm" role="dialog" aria-modal="true" aria-labelledby="postsmerging_clear_confirm_title">
+		<a href="#" class="alert_close" aria-label="{{ lang('CLOSE_WINDOW')|e('html_attr') }}"><i class="o-icon o-icon-font fa-fw fa-circle-xmark fas" aria-hidden="true"></i></a>
+		<h3 class="alert_title" id="postsmerging_clear_confirm_title">{{ lang('MERGE_NO_TOPICS_CLEAR') }}</h3>
+		<div class="alert_text"><p>{{ lang('MERGE_NO_TOPICS_CLEAR_CONFIRM') }}</p></div>
+		<fieldset class="submit-buttons">
+			<input type="button" class="button1 postsmerging-clear-confirm" value="{{ lang('YES') }}" />
+			<input type="button" class="button2 postsmerging-clear-cancel" value="{{ lang('NO') }}" />
+		</fieldset>
+	</div>
 </div>

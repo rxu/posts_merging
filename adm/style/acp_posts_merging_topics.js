@@ -30,6 +30,9 @@
 		this.$clear = $container.find('.postsmerging-topics-clear');
 		this.$list = $container.find('.postsmerging-topics-list');
 		this.$form = $container.closest('form');
+		this.$confirm = $('#postsmerging_clear_confirm');
+		this.$confirmYes = this.$confirm.find('.postsmerging-clear-confirm');
+		this.$confirmNo = this.$confirm.find('.postsmerging-clear-cancel');
 		this.url = $container.attr('data-search-url');
 
 		this.lang = {
@@ -37,8 +40,7 @@
 			remove: $container.attr('data-l-remove') || '',
 			already: $container.attr('data-l-already') || '',
 			noResults: $container.attr('data-l-no-results') || '',
-			error: $container.attr('data-l-error') || '',
-			clearConfirm: $container.attr('data-l-clear-confirm') || ''
+			error: $container.attr('data-l-error') || ''
 		};
 
 		this.initialList = this.$list.html();
@@ -90,15 +92,18 @@
 
 		this.$clear.on('click', function(event) {
 			event.preventDefault();
+			self.openConfirm();
+		});
 
-			if (!self.$list.find('.postsmerging-topic-row').length) {
-				return;
-			}
+		this.$confirmYes.on('click', function(event) {
+			event.preventDefault();
+			self.closeConfirm();
+			self.clearList();
+		});
 
-			if (window.confirm(self.lang.clearConfirm)) {
-				self.$list.find('.postsmerging-topic-row').remove();
-				self.sync();
-			}
+		this.$confirmNo.on('click', function(event) {
+			event.preventDefault();
+			self.closeConfirm();
 		});
 
 		this.$form.on('reset', function() {
@@ -121,6 +126,24 @@
 		$(document).on('mousedown', function(event) {
 			if (!$(event.target).closest(self.$container).length) {
 				self.closeSuggestions();
+			}
+		});
+
+		$(document).on('keydown', function(event) {
+			if (!self.$confirm.is(':visible')) {
+				return;
+			}
+
+			if (event.which === 13 || event.which === 27) {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+			}
+
+			if (event.which === 13 && document.activeElement !== self.$confirmNo[0]) {
+				self.closeConfirm();
+				self.clearList();
+			} else if (event.which === 13 || event.which === 27) {
+				self.closeConfirm();
 			}
 		});
 
@@ -319,6 +342,24 @@
 		this.$suggestions.empty().prop('hidden', true);
 		this.$input.attr('aria-expanded', 'false').removeAttr('aria-activedescendant');
 		this.applyFilter();
+	};
+
+	TopicPicker.prototype.openConfirm = function() {
+		if (!this.$list.find('.postsmerging-topic-row').length) {
+			return;
+		}
+
+		phpbb.alert.open(this.$confirm);
+		this.$confirmYes.trigger('focus');
+	};
+
+	TopicPicker.prototype.closeConfirm = function() {
+		phpbb.alert.close(this.$confirm, true);
+	};
+
+	TopicPicker.prototype.clearList = function() {
+		this.$list.find('.postsmerging-topic-row').remove();
+		this.sync();
 	};
 
 	TopicPicker.prototype.choose = function(index) {

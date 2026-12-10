@@ -106,6 +106,9 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$this->assertCount(1, $crawler->filter('.postsmerging-topics-clear'));
 		$this->assertCount(1, $crawler->filter('.postsmerging-topics-count'));
 		$this->assertCount(1, $crawler->filter('.postsmerging-topics-empty'));
+		$this->assertCount(1, $crawler->filter('#postsmerging_clear_confirm.phpbb_alert'));
+		$this->assertCount(1, $crawler->filter('.postsmerging-clear-confirm'));
+		$this->assertCount(1, $crawler->filter('.postsmerging-clear-cancel'));
 		$this->assertCount(0, $crawler->filter('.postsmerging-topic-checkbox'));
 		$this->assertCount(1, $crawler->filter('script[src*="acp_posts_merging_topics.js"]'));
 	}
