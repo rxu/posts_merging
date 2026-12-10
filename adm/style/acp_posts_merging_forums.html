@@ -1,0 +1,5 @@
+<select id="{{ FORUMS_FIELD_NAME }}" name="{{ FORUMS_FIELD_NAME }}[]" multiple="multiple">
+	{% for forum in loops.forums %}
+	<option value="{{ forum.FORUM_ID }}"{% if forum.S_SELECTED %} selected="selected"{% endif %}{% if forum.S_DISABLED %} disabled="disabled" class="disabled-option"{% endif %}>{{ forum.PADDING }}{{ forum.FORUM_NAME }}</option>
+	{% endfor %}
+</select>

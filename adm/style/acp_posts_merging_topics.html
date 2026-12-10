@@ -1,0 +1,51 @@
+<div class="postsmerging-topics"
+	data-search-url="{{ TOPICS_SEARCH_URL }}"
+	data-l-count="{{ lang('MERGE_NO_TOPICS_COUNT')|e('html_attr') }}"
+	data-l-remove="{{ lang('MERGE_NO_TOPICS_REMOVE')|e('html_attr') }}"
+	data-l-already="{{ lang('MERGE_NO_TOPICS_ALREADY_ADDED')|e('html_attr') }}"
+	data-l-no-results="{{ lang('MERGE_NO_TOPICS_NO_RESULTS')|e('html_attr') }}"
+	data-l-error="{{ lang('MERGE_NO_TOPICS_REQUEST_ERROR')|e('html_attr') }}"
+	data-l-clear-confirm="{{ lang('MERGE_NO_TOPICS_CLEAR_CONFIRM')|e('html_attr') }}">
+
+	<div class="postsmerging-topics-add">
+		<input type="text" class="text postsmerging-topic-input"
+			placeholder="{{ lang('MERGE_NO_TOPICS_SEARCH')|e('html_attr') }}"
+			aria-label="{{ lang('MERGE_NO_TOPICS_SEARCH')|e('html_attr') }}"
+			autocomplete="off" role="combobox" aria-autocomplete="list"
+			aria-expanded="false" aria-controls="postsmerging_topic_suggestions" />
+		<input type="button" class="button2 postsmerging-topic-add" value="{{ lang('MERGE_NO_TOPICS_ADD')|e('html_attr') }}" />
+	</div>
+
+	<div class="postsmerging-topic-feedback" aria-live="polite" hidden></div>
+	<div class="postsmerging-topic-suggestions" id="postsmerging_topic_suggestions" role="listbox" hidden></div>
+
+	<p class="postsmerging-topics-empty"{% if not S_TOPICS_EMPTY %} hidden{% endif %}>{{ lang('MERGE_NO_TOPICS_EMPTY') }}</p>
+
+	<div class="postsmerging-topics-body"{% if S_TOPICS_EMPTY %} hidden{% endif %}>
+		<div class="postsmerging-topics-header">
+			<span class="postsmerging-topics-count"></span>
+			<input type="text" class="text postsmerging-topics-filter" hidden
+				placeholder="{{ lang('MERGE_NO_TOPICS_FILTER')|e('html_attr') }}"
+				aria-label="{{ lang('MERGE_NO_TOPICS_FILTER')|e('html_attr') }}" />
+			<input type="button" class="button2 postsmerging-topics-clear" value="{{ lang('MERGE_NO_TOPICS_CLEAR')|e('html_attr') }}" hidden />
+		</div>
+
+		<div class="postsmerging-topics-list">
+			{% for topic in loops.topics %}
+			<div class="postsmerging-topic-row{% if topic.S_MISSING %} postsmerging-topic-missing{% endif %}" data-topic-id="{{ topic.TOPIC_ID }}">
+				<span class="postsmerging-topic-id">#{{ topic.TOPIC_ID }}</span>
+				<span class="postsmerging-topic-title">{{ topic.TOPIC_TITLE }}</span>
+				{% if topic.FORUM_NAME %}<span class="postsmerging-topic-forum">{{ topic.FORUM_NAME }}</span>{% endif %}
+				<button type="button" class="postsmerging-topic-remove"
+					title="{{ lang('MERGE_NO_TOPICS_REMOVE', topic.TOPIC_ID)|e('html_attr') }}"
+					aria-label="{{ lang('MERGE_NO_TOPICS_REMOVE', topic.TOPIC_ID)|e('html_attr') }}">&times;</button>
+			</div>
+			{% endfor %}
+			<p class="postsmerging-topics-nomatch" hidden>{{ lang('MERGE_NO_TOPICS_NO_MATCHES') }}</p>
+		</div>
+	</div>
+
+	{% if S_TOPICS_PRESERVED %}<p class="postsmerging-topics-preserved">{{ TOPICS_PRESERVED }}</p>{% endif %}
+
+	<textarea class="postsmerging-topics-textarea" id="{{ TOPICS_FIELD_NAME }}" name="config[{{ TOPICS_FIELD_NAME }}]" rows="3" cols="60">{{ TOPICS_FIELD_VALUE }}</textarea>
+</div>

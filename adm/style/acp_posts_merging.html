@@ -7,73 +7,134 @@
 <p>{{ lang('ACP_POSTS_MERGING_EXPLAIN') }}</p>
 
 <style>
-.postsmerging-topics-list {
+.postsmerging-topics {
+	max-width: 640px;
+}
+.postsmerging-topics [hidden] {
+	display: none !important;
+}
+.postsmerging-topics:not(.postsmerging-topics-js) .postsmerging-topics-add,
+.postsmerging-topics:not(.postsmerging-topics-js) .postsmerging-topics-empty,
+.postsmerging-topics:not(.postsmerging-topics-js) .postsmerging-topics-body {
 	display: none;
+}
+.postsmerging-topics-add {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin-bottom: 4px;
+}
+.postsmerging-topic-input {
+	flex: 0 1 320px;
+}
+.postsmerging-topic-suggestions {
 	max-height: 200px;
 	overflow-y: auto;
 	margin: 0 0 6px;
-	padding: 4px;
 	border: 1px solid #ccc;
 	background: #fff;
 }
-.postsmerging-topics-js .postsmerging-topics-list {
+.postsmerging-topic-suggestion {
 	display: block;
+	padding: 4px 6px;
+	cursor: pointer;
 }
-.postsmerging-topics-toolbar {
-	display: none;
-	margin-bottom: 4px;
+.postsmerging-topic-suggestion:hover,
+.postsmerging-topic-suggestion-active {
+	background: #e8f0f8;
 }
-.postsmerging-topics-js .postsmerging-topics-toolbar {
-	display: block;
+.postsmerging-topic-suggestion-added {
+	color: #999;
 }
-.postsmerging-topics-filter {
-	width: 220px;
-}
-.postsmerging-topics-empty,
-.postsmerging-topics-nomatch {
-	margin: 4px;
+.postsmerging-topic-suggestion-id {
+	margin-right: 4px;
 	color: #666;
 }
+.postsmerging-topic-suggestion-forum {
+	margin-left: 4px;
+	color: #666;
+}
+.postsmerging-topic-suggestions-empty {
+	padding: 4px 6px;
+	color: #666;
+}
+.postsmerging-topics-empty {
+	margin: 6px 0 0;
+	color: #666;
+}
+.postsmerging-topics-header {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 4px;
+}
+.postsmerging-topics-count {
+	margin-right: auto;
+}
+.postsmerging-topics-filter {
+	width: 180px;
+}
+.postsmerging-topics-list {
+	max-height: 200px;
+	overflow-y: auto;
+	border: 1px solid #ccc;
+	background: #fff;
+}
 .postsmerging-topic-row {
-	display: block;
-	padding: 2px 4px;
-	white-space: normal;
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	padding: 3px 6px;
+	border-bottom: 1px solid #eee;
+}
+.postsmerging-topic-row:last-of-type {
+	border-bottom: 0;
 }
 .postsmerging-topic-row:hover {
 	background: #f5f5f5;
 }
-.postsmerging-topic-checkbox {
-	margin-right: 4px;
-}
 .postsmerging-topic-id {
-	margin-right: 4px;
 	color: #666;
+}
+.postsmerging-topic-title {
+	flex: 1 1 auto;
+	word-break: break-word;
 }
 .postsmerging-topic-forum {
-	margin-left: 4px;
 	color: #666;
+	white-space: nowrap;
 }
-.postsmerging-topics-search {
-	display: none;
-	margin-top: 6px;
+.postsmerging-topic-remove {
+	padding: 0 2px;
+	border: 0;
+	background: none;
+	color: #666;
+	font-size: 16px;
+	line-height: 1;
+	cursor: pointer;
 }
-.postsmerging-topics-js .postsmerging-topics-search {
-	display: block;
-}
-.postsmerging-topics-js .postsmerging-topics-textarea {
-	display: none;
+.postsmerging-topic-remove:hover {
+	color: #bc2a4d;
 }
 .postsmerging-topic-missing .postsmerging-topic-title {
 	color: #bc2a4d;
 }
 .postsmerging-topic-feedback {
-	margin-top: 4px;
+	margin: 2px 0;
 }
 .postsmerging-topic-feedback.postsmerging-topic-error {
 	color: #bc2a4d;
 }
 .postsmerging-topics-preserved {
+	margin: 6px 0 0;
 	color: #666;
+}
+.postsmerging-topics-nomatch {
+	margin: 6px;
+	color: #666;
+}
+.postsmerging-topics-js .postsmerging-topics-textarea {
+	display: none;
 }
 </style>
 
@@ -97,7 +158,15 @@
 
 			<dl>
 				<dt><label for="{{ options.KEY }}">{{ options.TITLE }}{{ lang('COLON') }}</label>{% if options.S_EXPLAIN %}<br /><span>{{ options.TITLE_EXPLAIN }}</span>{% endif %}</dt>
-				<dd>{{ options.CONTENT }}</dd>
+				<dd>
+					{% if options.S_TOPICS %}
+						{% include '@rxu_postsmerging/acp_posts_merging_topics.html' %}
+					{% elseif options.S_FORUMS %}
+						{% include '@rxu_postsmerging/acp_posts_merging_forums.html' %}
+					{% else %}
+						{{ options.CONTENT }}
+					{% endif %}
+				</dd>
 			</dl>
 
 		{% endif %}

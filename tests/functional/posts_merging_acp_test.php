@@ -100,14 +100,17 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$this->assertCount(1, $crawler->filter('.postsmerging-topics-list'));
 		$this->assertCount(1, $crawler->filter('textarea[name="config[postsmerging_excluded_topics]"]'));
 		$this->assertCount(1, $crawler->filter('.postsmerging-topic-input'));
+		$this->assertCount(1, $crawler->filter('.postsmerging-topic-add'));
+		$this->assertCount(1, $crawler->filter('.postsmerging-topic-suggestions'));
 		$this->assertCount(1, $crawler->filter('.postsmerging-topics-filter'));
-		$this->assertCount(1, $crawler->filter('.postsmerging-topics-select-all'));
-		$this->assertCount(1, $crawler->filter('.postsmerging-topics-deselect-all'));
+		$this->assertCount(1, $crawler->filter('.postsmerging-topics-clear'));
+		$this->assertCount(1, $crawler->filter('.postsmerging-topics-count'));
 		$this->assertCount(1, $crawler->filter('.postsmerging-topics-empty'));
+		$this->assertCount(0, $crawler->filter('.postsmerging-topic-checkbox'));
 		$this->assertCount(1, $crawler->filter('script[src*="acp_posts_merging_topics.js"]'));
 	}
 
-	public function test_excluded_topics_checkbox_list()
+	public function test_excluded_topics_list()
 	{
 		$this->login();
 		$this->admin_login();
@@ -118,27 +121,44 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 
 		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging");
 
-		$this->assertCount(1, $crawler->filter('.postsmerging-topic-checkbox'));
-		$this->assertCount(1, $crawler->filter('.postsmerging-topic-checkbox[checked]'));
+		$this->assertCount(1, $crawler->filter('.postsmerging-topic-row'));
+		$this->assertCount(1, $crawler->filter('.postsmerging-topic-remove'));
+		$this->assertSame('#1', $crawler->filter('.postsmerging-topic-id')->text());
 		$this->assertSame('1', $crawler->filter('textarea[name="config[postsmerging_excluded_topics]"]')->text());
 	}
 
-	public function test_topic_lookup_endpoint()
+	public function test_topic_search_endpoint()
 	{
 		$this->login();
 		$this->admin_login();
 
-		self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging&action=topic_lookup&topic_id=1", [], false);
+		self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging&action=topic_search&q=1", [], false);
 		$data = json_decode(self::$client->getResponse()->getContent(), true);
 
 		$this->assertTrue($data['success']);
-		$this->assertSame(1, $data['topic']['topic_id']);
+		$this->assertSame(1, $data['topics'][0]['topic_id']);
 
-		self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging&action=topic_lookup&topic_id=999999", [], false);
+		$db = self::get_db();
+		$sql = 'SELECT topic_title
+			FROM ' . TOPICS_TABLE . '
+			WHERE topic_id = 1';
+		$result = $db->sql_query_limit($sql, 1);
+		$title = (string) $db->sql_fetchfield('topic_title');
+		$db->sql_freeresult($result);
+
+		$query = urlencode(substr($title, 0, 8));
+		self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging&action=topic_search&q={$query}", [], false);
 		$data = json_decode(self::$client->getResponse()->getContent(), true);
 
-		$this->assertFalse($data['success']);
-		$this->assertSame('not_found', $data['reason']);
+		$this->assertTrue($data['success']);
+		$this->assertNotEmpty($data['topics']);
+		$this->assertContains(1, array_column($data['topics'], 'topic_id'));
+
+		self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging&action=topic_search&q=zzzzzznotopic", [], false);
+		$data = json_decode(self::$client->getResponse()->getContent(), true);
+
+		$this->assertTrue($data['success']);
+		$this->assertSame([], $data['topics']);
 	}
 
 	public function test_separator_module()

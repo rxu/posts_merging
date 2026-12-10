@@ -37,9 +37,9 @@ class posts_merging_module
 			return;
 		}
 
-		if ($request->variable('action', '') === 'topic_lookup')
+		if ($request->variable('action', '') === 'topic_search')
 		{
-			$this->topic_lookup($phpbb_container);
+			$this->topic_search($phpbb_container);
 			return;
 		}
 
@@ -84,8 +84,8 @@ class posts_merging_module
 			'vars'	=> [
 				'legend1'	=> 'GENERAL_OPTIONS',
 					'postsmerging_interval'			=> ['lang' => 'MERGE_INTERVAL', 'validate' => 'int:0', 'type' => 'number:0:9999', 'explain' => true, 'append' => ' ' . $language->lang('HOURS')],
-					'postsmerging_excluded_forums'	=> ['lang' => 'MERGE_NO_FORUMS', 'validate' => 'string', 'type' => 'custom', 'method' => 'select_merge_no_forums', 'explain' => true],
-					'postsmerging_excluded_topics'	=> ['lang' => 'MERGE_NO_TOPICS', 'type' => 'custom', 'method' => 'select_merge_no_topics', 'explain' => true],
+					'postsmerging_excluded_forums'	=> ['lang' => 'MERGE_NO_FORUMS', 'validate' => 'string', 'type' => 'custom', 'explain' => true],
+					'postsmerging_excluded_topics'	=> ['lang' => 'MERGE_NO_TOPICS', 'type' => 'custom', 'explain' => true],
 			],
 		];
 
@@ -214,11 +214,28 @@ class posts_merging_module
 				$l_explain = $language->lang($vars['lang'] . '_EXPLAIN');
 			}
 
-			$content = build_cfg_template($type, $config_key, $this->new_config, $config_key, $vars);
+			$s_forums = $s_topics = false;
 
-			if (empty($content))
+			if ($config_key === 'postsmerging_excluded_forums')
 			{
-				continue;
+				$this->assign_forums_editor($config_key, (string) $this->new_config[$config_key]);
+				$s_forums = true;
+				$content = '';
+			}
+			else if ($config_key === 'postsmerging_excluded_topics')
+			{
+				$this->assign_topics_editor($config_key, (string) $this->new_config[$config_key]);
+				$s_topics = true;
+				$content = '';
+			}
+			else
+			{
+				$content = build_cfg_template($type, $config_key, $this->new_config, $config_key, $vars);
+
+				if (empty($content))
+				{
+					continue;
+				}
 			}
 
 			$template->assign_block_vars('options', [
@@ -227,6 +244,8 @@ class posts_merging_module
 				'S_EXPLAIN'		=> $vars['explain'],
 				'TITLE_EXPLAIN'	=> $l_explain,
 				'CONTENT'		=> $content,
+				'S_FORUMS'		=> $s_forums,
+				'S_TOPICS'		=> $s_topics,
 			]);
 
 			unset($display_vars['vars'][$config_key]);
@@ -531,13 +550,13 @@ class posts_merging_module
 	}
 
 	/**
-	 * Return the topic data for an ID lookup request.
+	 * Return topic data for a search request.
 	 *
 	 * @param \phpbb\di\service_collection|\Symfony\Component\DependencyInjection\ContainerInterface $phpbb_container
 	 *
 	 * @return void
 	 */
-	protected function topic_lookup($phpbb_container)
+	protected function topic_search($phpbb_container)
 	{
 		$this->init_access($phpbb_container);
 
@@ -547,145 +566,70 @@ class posts_merging_module
 		/** @var \phpbb\json_response $json_response */
 		$json_response = new \phpbb\json_response();
 
-		$topic_id = (string) $request->variable('topic_id', '', true);
+		$query = trim((string) $request->variable('q', '', true));
+		$topics = [];
 
-		if (!ctype_digit($topic_id) || (int) $topic_id < 1)
+		if ($query !== '')
 		{
-			$json_response->send(['success' => false, 'reason' => 'invalid']);
+			$db = $this->get_db();
+			$is_id = ctype_digit($query);
+			$sql_where = 't.topic_title ' . $db->sql_like_expression($db->get_any_char() . $query . $db->get_any_char());
+
+			if ($is_id)
+			{
+				$sql_where = '(t.topic_id = ' . (int) $query . ' OR ' . $sql_where . ')';
+			}
+
+			$sql = 'SELECT t.topic_id, t.topic_title, t.forum_id, f.forum_name
+				FROM ' . TOPICS_TABLE . ' t
+				LEFT JOIN ' . FORUMS_TABLE . ' f ON f.forum_id = t.forum_id
+				WHERE ' . $sql_where . '
+					AND t.topic_moved_id = 0
+					AND t.topic_visibility = ' . ITEM_APPROVED;
+
+			if (!$this->is_founder)
+			{
+				if (!count((array) $this->readable_forum_ids))
+				{
+					$json_response->send(['success' => true, 'topics' => []]);
+				}
+
+				$sql .= ' AND ' . $db->sql_in_set('t.forum_id', $this->readable_forum_ids);
+			}
+
+			$sql .= ' ORDER BY ' . ($is_id ? 'CASE WHEN t.topic_id = ' . (int) $query . ' THEN 0 ELSE 1 END, ' : '') . 't.topic_time DESC';
+
+			$result = $db->sql_query_limit($sql, 10);
+
+			while ($row = $db->sql_fetchrow($result))
+			{
+				$topics[] = [
+					'topic_id'		=> (int) $row['topic_id'],
+					'topic_title'	=> (string) $row['topic_title'],
+					'forum_id'		=> (int) $row['forum_id'],
+					'forum_name'	=> (string) $row['forum_name'],
+				];
+			}
+			$db->sql_freeresult($result);
 		}
 
-		$db = $this->get_db();
-		$sql = 'SELECT t.topic_id, t.topic_title, t.forum_id, t.topic_visibility, f.forum_name
-			FROM ' . TOPICS_TABLE . ' t
-			LEFT JOIN ' . FORUMS_TABLE . ' f ON f.forum_id = t.forum_id
-			WHERE t.topic_id = ' . (int) $topic_id . '
-				AND t.topic_moved_id = 0';
-		$result = $db->sql_query_limit($sql, 1);
-		$row = $db->sql_fetchrow($result);
-		$db->sql_freeresult($result);
-
-		if (!$row)
-		{
-			$json_response->send(['success' => false, 'reason' => 'not_found']);
-		}
-
-		if (!$this->is_forum_readable($row['forum_id']))
-		{
-			$json_response->send(['success' => false, 'reason' => 'forbidden']);
-		}
-
-		if ((int) $row['topic_visibility'] !== ITEM_APPROVED)
-		{
-			$json_response->send(['success' => false, 'reason' => 'not_found']);
-		}
-
-		$json_response->send([
-			'success' => true,
-			'topic' => [
-				'topic_id'		=> (int) $row['topic_id'],
-				'topic_title'	=> (string) $row['topic_title'],
-				'forum_id'		=> (int) $row['forum_id'],
-				'forum_name'	=> (string) $row['forum_name'],
-			],
-		]);
+		$json_response->send(['success' => true, 'topics' => $topics]);
 	}
 
 	/**
-	 * Build the excluded topics field.
+	 * Assign the excluded forums editor data.
 	 *
-	 * @param string $value Current config value
 	 * @param string $key   Config key
+	 * @param string $value Current config value
 	 *
-	 * @return string
+	 * @return void
 	 */
-	function select_merge_no_topics($value, $key)
+	protected function assign_forums_editor($key, $value)
 	{
-		$container = $this->get_container();
+		/** @var \phpbb\template\template $template */
+		$template = $this->get_container()->get('template');
 
-		/** @var \phpbb\language\language $language */
-		$language = $container->get('language');
-
-		$ids = $this->get_legacy_id_array((string) $value);
-		$rows = $this->get_topic_rows($ids);
-		$preserved = $this->get_preserved_topic_ids($ids, $rows);
-		$display_ids = array_values(array_diff($ids, $preserved));
-		sort($display_ids);
-
-		$csv = $this->format_id_list($display_ids);
-
-		$html = '<div class="postsmerging-topics" data-url="' . $this->u_action . '&amp;action=topic_lookup"';
-		$html .= ' data-l-invalid="' . $this->escape($language->lang('MERGE_NO_TOPICS_INVALID_ID')) . '"';
-		$html .= ' data-l-not-found="' . $this->escape($language->lang('MERGE_NO_TOPICS_NOT_FOUND_ADDED')) . '"';
-		$html .= ' data-l-topic-not-found="' . $this->escape($language->lang('MERGE_NO_TOPICS_TOPIC_NOT_FOUND')) . '"';
-		$html .= ' data-l-forbidden="' . $this->escape($language->lang('MERGE_NO_TOPICS_FORBIDDEN')) . '"';
-		$html .= ' data-l-already="' . $this->escape($language->lang('MERGE_NO_TOPICS_ALREADY_ADDED')) . '"';
-		$html .= ' data-l-error="' . $this->escape($language->lang('MERGE_NO_TOPICS_REQUEST_ERROR')) . '"';
-		$html .= '>';
-
-		$html .= '<div class="postsmerging-topics-toolbar">';
-		$html .= '<input type="text" class="text postsmerging-topics-filter" placeholder="' . $this->escape($language->lang('MERGE_NO_TOPICS_FILTER')) . '" aria-label="' . $this->escape($language->lang('MERGE_NO_TOPICS_FILTER')) . '" /> ';
-		$html .= '<input type="button" class="button2 postsmerging-topics-select-all" value="' . $this->escape($language->lang('MERGE_NO_TOPICS_SELECT_ALL')) . '" /> ';
-		$html .= '<input type="button" class="button2 postsmerging-topics-deselect-all" value="' . $this->escape($language->lang('MERGE_NO_TOPICS_DESELECT_ALL')) . '" />';
-		$html .= '</div>';
-
-		$html .= '<div class="postsmerging-topics-list">';
-		if (!count($display_ids))
-		{
-			$html .= '<p class="postsmerging-topics-empty">' . $this->escape($language->lang('MERGE_NO_TOPICS_EMPTY')) . '</p>';
-		}
-		foreach ($display_ids as $topic_id)
-		{
-			$row = isset($rows[$topic_id]) ? $rows[$topic_id] : null;
-			$is_approved = ($row && (int) $row['topic_visibility'] === ITEM_APPROVED);
-
-			$html .= '<label class="postsmerging-topic-row' . ($is_approved ? '' : ' postsmerging-topic-missing') . '" data-topic-id="' . (int) $topic_id . '">';
-			$html .= '<input type="checkbox" class="postsmerging-topic-checkbox" value="' . (int) $topic_id . '" checked="checked" />';
-			$html .= '<span class="postsmerging-topic-id">#' . (int) $topic_id . '</span>';
-
-			if ($is_approved)
-			{
-				$html .= '<span class="postsmerging-topic-title">' . $this->escape($row['topic_title']) . '</span>';
-
-				if (!empty($row['forum_name']))
-				{
-					$html .= '<span class="postsmerging-topic-forum">' . $this->escape($row['forum_name']) . '</span>';
-				}
-			}
-			else
-			{
-				$label = ($row === null)
-					? $language->lang('MERGE_NO_TOPICS_TOPIC_NOT_FOUND')
-					: $language->lang('MERGE_NO_TOPICS_TOPIC_UNAVAILABLE');
-
-				$html .= '<span class="postsmerging-topic-title">' . $this->escape($label) . '</span>';
-			}
-
-			$html .= '</label>';
-		}
-		$html .= '<p class="postsmerging-topics-nomatch" style="display: none;">' . $this->escape($language->lang('MERGE_NO_TOPICS_NO_MATCHES')) . '</p>';
-		$html .= '</div>';
-
-		if (count($preserved))
-		{
-			$html .= '<p class="postsmerging-topics-preserved">' . $this->escape($language->lang('MERGE_NO_TOPICS_PRESERVED', count($preserved))) . '</p>';
-		}
-
-		$html .= '<div class="postsmerging-topics-search">';
-		$html .= '<label for="postsmerging_topic_id">' . $this->escape($language->lang('MERGE_NO_TOPICS_INPUT')) . $this->escape($language->lang('COLON')) . '</label> ';
-		$html .= '<input type="text" id="postsmerging_topic_id" class="text postsmerging-topic-input" inputmode="numeric" autocomplete="off" /> ';
-		$html .= '<input type="button" class="button2 postsmerging-topic-add" value="' . $this->escape($language->lang('MERGE_NO_TOPICS_ADD')) . '" />';
-		$html .= '<div class="postsmerging-topic-feedback" aria-live="polite"></div>';
-		$html .= '</div>';
-
-		$html .= '<textarea class="postsmerging-topics-textarea" id="' . $this->escape($key) . '" name="config[' . $this->escape($key) . ']" rows="3" cols="60">' . $this->escape($csv) . '</textarea>';
-		$html .= '</div>';
-
-		return $html;
-	}
-
-	function select_merge_no_forums($value, $key)
-	{
-		$merge_no_forums = array_filter(array_map('intval', explode(',', (string) $value)));
+		$selected_ids = array_filter(array_map('intval', explode(',', $value)));
 		$forum_list = make_forum_select(false, false, true, true, true, false, true);
 
 		if (!$this->is_founder)
@@ -693,17 +637,78 @@ class posts_merging_module
 			$forum_list = array_intersect_key($forum_list, array_flip((array) $this->readable_forum_ids));
 		}
 
-		// Build forum options
-		$s_forum_options = '<select id="' . $key . '" name="' . $key . '[]" multiple="multiple">';
-		foreach ($forum_list as $f_id => $f_row)
+		foreach ($forum_list as $forum_id => $forum_row)
 		{
-			$f_row['selected'] = in_array((int) $f_id, $merge_no_forums, true);
-
-			$s_forum_options .= '<option value="' . (int) $f_id . '"' . (($f_row['selected']) ? ' selected="selected"' : '') . (($f_row['disabled']) ? ' disabled="disabled" class="disabled-option"' : '') . '>' . $f_row['padding'] . $this->escape($f_row['forum_name']) . '</option>';
+			$template->assign_block_vars('forums', [
+				'FORUM_ID'		=> (int) $forum_id,
+				'FORUM_NAME'	=> $this->escape($forum_row['forum_name']),
+				'PADDING'		=> $forum_row['padding'],
+				'S_SELECTED'	=> in_array((int) $forum_id, $selected_ids, true),
+				'S_DISABLED'	=> (bool) $forum_row['disabled'],
+			]);
 		}
-		$s_forum_options .= '</select>';
 
-		return $s_forum_options;
+		$template->assign_var('FORUMS_FIELD_NAME', $key);
+	}
+
+	/**
+	 * Assign the excluded topics editor data.
+	 *
+	 * @param string $key   Config key
+	 * @param string $value Current config value
+	 *
+	 * @return void
+	 */
+	protected function assign_topics_editor($key, $value)
+	{
+		$container = $this->get_container();
+
+		/** @var \phpbb\language\language $language */
+		$language = $container->get('language');
+
+		/** @var \phpbb\template\template $template */
+		$template = $container->get('template');
+
+		$ids = $this->get_legacy_id_array($value);
+		$rows = $this->get_topic_rows($ids);
+		$preserved = $this->get_preserved_topic_ids($ids, $rows);
+		$display_ids = array_values(array_diff($ids, $preserved));
+		sort($display_ids);
+
+		foreach ($display_ids as $topic_id)
+		{
+			$row = isset($rows[$topic_id]) ? $rows[$topic_id] : null;
+			$is_approved = ($row && (int) $row['topic_visibility'] === ITEM_APPROVED);
+
+			if ($is_approved)
+			{
+				$title = $row['topic_title'];
+				$forum_name = (string) $row['forum_name'];
+			}
+			else
+			{
+				$title = ($row === null)
+					? $language->lang('MERGE_NO_TOPICS_TOPIC_NOT_FOUND')
+					: $language->lang('MERGE_NO_TOPICS_TOPIC_UNAVAILABLE');
+				$forum_name = '';
+			}
+
+			$template->assign_block_vars('topics', [
+				'TOPIC_ID'		=> (int) $topic_id,
+				'TOPIC_TITLE'	=> $this->escape($title),
+				'FORUM_NAME'	=> $this->escape($forum_name),
+				'S_MISSING'		=> !$is_approved,
+			]);
+		}
+
+		$template->assign_vars([
+			'TOPICS_SEARCH_URL'		=> $this->u_action . '&amp;action=topic_search',
+			'TOPICS_FIELD_NAME'		=> $key,
+			'TOPICS_FIELD_VALUE'	=> $this->escape($this->format_id_list($display_ids)),
+			'S_TOPICS_EMPTY'		=> !count($display_ids),
+			'S_TOPICS_PRESERVED'	=> count($preserved) > 0,
+			'TOPICS_PRESERVED'		=> count($preserved) ? $language->lang('MERGE_NO_TOPICS_PRESERVED', count($preserved)) : '',
+		]);
 	}
 
 	/**
