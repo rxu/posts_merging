@@ -132,6 +132,93 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$this->assertSame('1', $crawler->filter('textarea[name="config[postsmerging_excluded_topics]"]')->text());
 	}
 
+	public function test_special_characters_are_not_double_escaped()
+	{
+		$this->login();
+		$this->admin_login();
+
+		$db = self::get_db();
+		$sql = 'SELECT t.topic_title, t.forum_id, f.forum_name
+			FROM ' . TOPICS_TABLE . ' t
+			LEFT JOIN ' . FORUMS_TABLE . ' f ON f.forum_id = t.forum_id
+			WHERE t.topic_id = 1';
+		$result = $db->sql_query_limit($sql, 1);
+		$original = $db->sql_fetchrow($result);
+		$db->sql_freeresult($result);
+
+		$original_title = (string) $original['topic_title'];
+		$original_forum_name = (string) $original['forum_name'];
+		$forum_id = (int) $original['forum_id'];
+
+		// phpBB stores request strings HTML-escaped, so this is how a topic
+		// titled 'Q&A "test" <script>alert(1)</script>' is kept in the DB.
+		$stored_title = 'Q&amp;A &quot;test&quot; &lt;script&gt;alert(1)&lt;/script&gt;';
+		$display_title = 'Q&A "test" <script>alert(1)</script>';
+		$stored_forum = 'A&amp;B &quot;quoted&quot; &lt;script&gt;forum&lt;/script&gt;';
+		$display_forum = 'A&B "quoted" <script>forum</script>';
+
+		try
+		{
+			$db->sql_query('UPDATE ' . TOPICS_TABLE . "
+				SET topic_title = '" . $db->sql_escape($stored_title) . "'
+				WHERE topic_id = 1");
+			$db->sql_query('UPDATE ' . FORUMS_TABLE . "
+				SET forum_name = '" . $db->sql_escape($stored_forum) . "'
+				WHERE forum_id = " . $forum_id);
+			$db->sql_query('UPDATE ' . CONFIG_TEXT_TABLE . "
+				SET config_value = '1'
+				WHERE config_name = 'postsmerging_excluded_topics'");
+			$this->purge_cache();
+
+			$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging");
+
+			$title = $crawler->filter('.postsmerging-topic-title');
+			$this->assertSame($display_title, $title->text());
+			$this->assertStringContainsString('&lt;script&gt;', $title->html());
+			$this->assertStringNotContainsString('<script>', $title->html());
+
+			$forum = $crawler->filter('.postsmerging-topic-forum');
+			$this->assertSame($display_forum, $forum->text());
+			$this->assertSame($display_forum, $forum->attr('title'));
+
+			$option = $crawler->filter('#postsmerging_excluded_forums option[value="' . $forum_id . '"]');
+			$this->assertCount(1, $option);
+			$this->assertSame($display_forum, $option->attr('title'));
+			$this->assertStringEndsWith($display_forum, $option->text());
+			$this->assertStringContainsString('&lt;script&gt;', $option->html());
+			$this->assertStringNotContainsString('<script>', $option->html());
+
+			$query = urlencode('Q&A');
+			self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging&action=topic_search&q={$query}", [], false);
+			$data = json_decode(self::$client->getResponse()->getContent(), true);
+
+			$this->assertTrue($data['success']);
+			$found = null;
+			foreach ($data['topics'] as $topic)
+			{
+				if ($topic['topic_id'] === 1)
+				{
+					$found = $topic;
+					break;
+				}
+			}
+
+			$this->assertNotNull($found);
+			$this->assertSame($display_title, $found['topic_title']);
+			$this->assertSame($display_forum, $found['forum_name']);
+		}
+		finally
+		{
+			$db->sql_query('UPDATE ' . TOPICS_TABLE . "
+				SET topic_title = '" . $db->sql_escape($original_title) . "'
+				WHERE topic_id = 1");
+			$db->sql_query('UPDATE ' . FORUMS_TABLE . "
+				SET forum_name = '" . $db->sql_escape($original_forum_name) . "'
+				WHERE forum_id = " . $forum_id);
+			$this->purge_cache();
+		}
+	}
+
 	public function test_excluded_forums_truncate_long_names()
 	{
 		$this->login();

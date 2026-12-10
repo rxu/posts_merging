@@ -599,9 +599,9 @@ class posts_merging_module
 			{
 				$topics[] = [
 					'topic_id'		=> (int) $row['topic_id'],
-					'topic_title'	=> (string) $row['topic_title'],
+					'topic_title'	=> htmlspecialchars_decode((string) $row['topic_title'], ENT_COMPAT),
 					'forum_id'		=> (int) $row['forum_id'],
-					'forum_name'	=> (string) $row['forum_name'],
+					'forum_name'	=> htmlspecialchars_decode((string) $row['forum_name'], ENT_COMPAT),
 				];
 			}
 			$db->sql_freeresult($result);
@@ -633,10 +633,13 @@ class posts_merging_module
 
 		foreach ($forum_list as $forum_id => $forum_row)
 		{
+			$forum_name = htmlspecialchars_decode((string) $forum_row['forum_name'], ENT_COMPAT);
+			$forum_name_display = $this->escape($forum_name, ENT_COMPAT);
+
 			$template->assign_block_vars('forums', [
 				'FORUM_ID'		=> (int) $forum_id,
-				'FORUM_NAME'	=> truncate_string($forum_row['forum_name'], 45, 255, false, '…'),
-				'FORUM_TITLE'	=> $this->escape($forum_row['forum_name']),
+				'FORUM_NAME'	=> truncate_string($forum_name_display, 45, 255, false, '…'),
+				'FORUM_TITLE'	=> $this->escape($forum_name),
 				'PADDING'		=> $forum_row['padding'],
 				'S_SELECTED'	=> in_array((int) $forum_id, $selected_ids, true),
 				'S_DISABLED'	=> (bool) $forum_row['disabled'],
@@ -677,8 +680,8 @@ class posts_merging_module
 
 			if ($is_approved)
 			{
-				$title = $row['topic_title'];
-				$forum_name = (string) $row['forum_name'];
+				$title = htmlspecialchars_decode((string) $row['topic_title'], ENT_COMPAT);
+				$forum_name = htmlspecialchars_decode((string) $row['forum_name'], ENT_COMPAT);
 			}
 			else
 			{
@@ -970,11 +973,12 @@ class posts_merging_module
 	 * Escape a value for HTML output.
 	 *
 	 * @param string $value Value
+	 * @param int    $flags htmlspecialchars() flags
 	 *
 	 * @return string
 	 */
-	protected function escape($value)
+	protected function escape($value, $flags = ENT_QUOTES)
 	{
-		return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+		return htmlspecialchars((string) $value, $flags, 'UTF-8');
 	}
 }
