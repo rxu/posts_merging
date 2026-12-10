@@ -89,11 +89,6 @@ class posts_merging_module
 			],
 		];
 
-		if (isset($display_vars['lang']))
-		{
-			$language->add_lang($display_vars['lang']);
-		}
-
 		$this->new_config = $config;
 		$this->new_config['postsmerging_excluded_topics'] = (string) $config_text->get('postsmerging_excluded_topics');
 		$cfg_array = $request->is_set('config') ? $request->variable('config', ['' => ''], true) : $this->new_config;
@@ -384,7 +379,6 @@ class posts_merging_module
 			'SELECTED_LANGUAGE_NAME'	=> $selected_language_name,
 			'SELECTED_LANGUAGE_ISO'		=> $selected_lang,
 			'SELECTED_STATUS'			=> $selected_status,
-			'S_DEFAULT_LANGUAGE'		=> $is_default_language,
 			'S_HAS_LANGUAGES'			=> count($languages) > 0,
 			'SEPARATOR_TEXT'			=> $separator_text,
 			'S_MISSING_TRANSLATION'		=> $separator->is_missing_builtin_translation($selected_lang),

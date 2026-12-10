@@ -36,7 +36,6 @@ if (empty($lang) || !is_array($lang))
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 
 $lang = array_merge($lang, [
-	'ACP_POSTS_MERGING'				=> 'Łączenie postów',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'Łączenie postów',
 	'ACP_POSTS_MERGING_SEPARATOR' => 'Separator',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Ustawienia automatycznego łączenia postów.',
@@ -65,6 +64,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Wykluczone działy',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'Funkcja łączenia postów <strong>zostanie wyłączona w wybranych działach</strong>. Nie wybieraj żadnego działu, aby korzystać z łączenia postów we wszystkich działach.<br />Aby zaznaczyć/odznaczyć wiele działów, przytrzymaj <samp>CTRL</samp> i kliknij.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'Lista wykluczonych działów jest nieprawidłowa.',
-	'MERGE_SEPARATOR'				=> 'Separator',
-	'MERGE_SEPARATOR_EXPLAIN'		=> 'Tutaj możesz skonfigurować separator wyświetlany między połączonymi częściami posta.<br />Możesz używać BBCode, które zostaną przetworzone zgodnie z ustawieniami forum lub posta.<br /><br />Możesz także użyć dowolnego ciągu językowego z katalogu language/, np. {L_<em>&lt;STRINGNAME&gt;</em>}, gdzie <em>&lt;STRINGNAME&gt;</em> to nazwa tłumaczonego ciągu, który chcesz dodać. Na przykład {L_WROTE} zostanie wyświetlone jako „napisał” lub jego tłumaczenie zgodnie z językiem użytkownika.<br /><br />Użyj symbolu zastępczego <em>{TIME}</em>, aby wstawić do separatora czas, który upłynął między postami.',
 ]);

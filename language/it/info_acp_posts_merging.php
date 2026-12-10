@@ -34,7 +34,6 @@ if (empty($lang) || !is_array($lang))
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 
 $lang = array_merge($lang, [
-	'ACP_POSTS_MERGING'				=> 'Unione messaggi',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'Unione messaggi',
 	'ACP_POSTS_MERGING_SEPARATOR' => 'Separatore',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Qui è possibile modificare le impostazioni per l’estensione <em>Unione messaggi</em>.',
@@ -63,6 +62,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Forum esclusi',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'L’unione dei messaggi <strong>sarà disabilitata nei forum selezionati</strong>. Non selezionare alcun forum per usare l’unione dei messaggi in tutti i forum.<br />Seleziona/Deseleziona più forum tenendo premuto <samp>CTRL</samp> e facendo clic.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'L’elenco dei forum esclusi non è valido.',
-	'MERGE_SEPARATOR'				=> 'Separatore',
-	'MERGE_SEPARATOR_EXPLAIN'		=> 'Qui è possibile configurare il separatore che apparirà tra le parti unite del messaggio.<br />È possibile far uso di BBCode che saranno interpretati secondo le impostazioni messaggi della board.<br /><br />È anche possibile usare le linee di traduzione della propria cartella di lingua (es.: <samp>it/</samp>) così: {L_<em>&lt;STRINGNAME&gt;</em>} dove <em>&lt;STRINGNAME&gt;</em> è il nome della riga di traduzione che si vuole aggiungere.Per esempio, {L_WROTE} sarà mostrata come “wrote” o nella sua forma tradotta in base alla lingua impostata dall’utente.<br /><br />Usare il segnaposto <em>{TIME}</em> per aggiungere il tempo passato tra le due unioni nel separatore.',
 ]);

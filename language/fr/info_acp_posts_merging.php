@@ -41,7 +41,6 @@ if (empty($lang) || !is_array($lang))
 //
 
 $lang = array_merge($lang, [
-	'ACP_POSTS_MERGING'				=> 'Fusion des messages',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'Fusion des messages',
 	'ACP_POSTS_MERGING_SEPARATOR' => 'Séparateur',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Cette page sert à modifier les paramètres de l’extension « Fusion des messages ».',
@@ -70,6 +69,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Forums exclus',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'La fusion des messages <strong>sera désactivée dans les forums sélectionnés</strong>. Ne sélectionnez aucun forum pour utiliser la fusion des messages dans tous les forums.<br />Sélectionnez/Désélectionnez plusieurs forums en maintenant la touche <samp>CTRL</samp> enfoncée et en cliquant.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'La liste des forums exclus est invalide.',
-	'MERGE_SEPARATOR'				=> 'Séparateur',
-	'MERGE_SEPARATOR_EXPLAIN'		=> 'Configurez le texte séparateur qui sera inséré entre chaque message fusionné.<br />Vous pouvez utiliser les BBCodes, en fonction des paramètres définis au niveau du forum ou des messages.<br /><br />Vous pouvez également utiliser n’importe quelle clé de langue disponible dans le répertoire « language/ », telle que : {L_<em>&lt;NOMDELACLE&gt;</em>} où <em>&lt;NOMDELACLE&gt;</em> est le nom de la clé de langue que l’on souhaite utiliser. Par exemple, {L_WROTE} affiche le mot « a écrit » ou sa traduction en fonction de la langue utilisée par l’utilisateur.<br /><br />Utilisez <em>{TIME}</em> afin d’inclure dans le texte séparateur le temps écoulé entre les messages fusionnés.',
 ]);

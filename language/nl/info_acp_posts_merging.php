@@ -37,7 +37,6 @@ if (empty($lang) || !is_array($lang))
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 
 $lang = array_merge($lang, [
-	'ACP_POSTS_MERGING'				=> 'Berichten samenvoegen',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'Berichten samenvoegen',
 	'ACP_POSTS_MERGING_SEPARATOR'	=> 'Scheidingsteken',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Hier kun je de instellingen beheren voor de "Berichten samenvoegen" extensie.',
@@ -66,6 +65,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Forums uitsluiten',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'De functie Berichten samenvoegen <strong>wordt uitgeschakeld in de geselecteerde forums</strong>. Selecteer geen forum om Berichten samenvoegen in alle forums te gebruiken.<br />Selecteer/deselecteer meerdere forums door <samp>CTRL</samp> ingedrukt te houden en te klikken.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'De lijst met uitgesloten forums is ongeldig.',
-	'MERGE_SEPARATOR'				=> 'Separator',
-	'MERGE_SEPARATOR_EXPLAIN'		=> 'Hier kun je het scheidingsteken configureren dat tussen de samengevoegde berichtonderdelen verschijnt.<br />Je kunt BBCodes gebruiken die worden verwerkt volgens de board- of berichtinstellingen.<br /><br />Je kunt ook elke taalstring uit je language/-map gebruiken, zoals: {L_<em>&lt;STRINGNAME&gt;</em>}, waarbij <em>&lt;STRINGNAME&gt;</em> de naam is van de vertaalde string die je wilt toevoegen. Bijvoorbeeld: {L_WROTE} wordt weergegeven als „schreef“ of de vertaling daarvan volgens de taal van de gebruiker.<br /><br />Gebruik de plaatsaanduiding <em>{TIME}</em> om de verstreken tijd tussen berichten in het scheidingsteken op te nemen.',
 ]);

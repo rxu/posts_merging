@@ -36,7 +36,6 @@ if (empty($lang) || !is_array($lang))
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 
 $lang = array_merge($lang, [
-	'ACP_POSTS_MERGING'				=> 'Mesclar postagens',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'Mesclar postagens',
 	'ACP_POSTS_MERGING_SEPARATOR' => 'Separador',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Aqui você pode aplicar as configurações da extensão Posts merging.',
@@ -65,6 +64,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Deletar estes fóruns',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'O recurso de mesclagem de postagens <strong>será desativado nos fóruns selecionados</strong>. Não selecione nenhum fórum para usar a mesclagem em todos os fóruns.<br />Selecione/desmarque vários fóruns mantendo <samp>CTRL</samp> pressionado e clicando.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'A lista de fóruns excluídos é inválida.',
-	'MERGE_SEPARATOR'				=> 'Separador',
-	'MERGE_SEPARATOR_EXPLAIN'		=> 'Aqui você pode configurar o separador que será exibido entre os posts mesclados.<br />Você poderá usar BBCodes de acordo com as configurações do fórum ou configuração de mensagens.<br /><br />Você também pode usar qualquer string de idioma dos arquivos do pacote de idioma: {L_<em>&lt;STRINGNAME&gt;</em>} onde <em>&lt;STRINGNAME&gt;</em> é o nome da string traduzida que você quer adicionar. Por exemplo, {L_WROTE} será exibido como “escreveu”.<br /><br />Use o marcador <em>{TIME}</em> para incluir o horário entre o separador de posts mesclados.',
 ]);

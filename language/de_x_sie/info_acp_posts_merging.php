@@ -34,7 +34,6 @@ if (empty($lang) || !is_array($lang))
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 
 $lang = array_merge($lang, [
-	'ACP_POSTS_MERGING'				=> 'Posts zusammenfügen',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'Posts zusammenfügen',
 	'ACP_POSTS_MERGING_SEPARATOR'	=> 'Trennzeichen',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Hier kannst du Einstellungen für Posts merging Extension vornehmen.',
@@ -63,6 +62,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Ausgeschlossene Foren',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'Das Zusammenfügen von Beiträgen <strong>wird in den ausgewählten Foren deaktiviert</strong>. Wählen Sie kein Forum aus, um das Zusammenfügen in allen Foren zu verwenden.<br />Mehrere Foren auswählen/abwählen: <samp>CTRL</samp> gedrückt halten und klicken.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'Die Liste der ausgeschlossenen Foren ist ungültig.',
-	'MERGE_SEPARATOR'				=> 'Separator',
-	'MERGE_SEPARATOR_EXPLAIN'		=> 'Hier können Sie das Trennzeichen konfigurieren, das zwischen den zusammengefügten Beitragsteilen erscheint.<br />Sie können BBCodes verwenden, die gemäß den Board- oder Beitragseinstellungen verarbeitet werden.<br /><br />Sie können auch jede Sprachzeichenfolge aus Ihrem language/-Verzeichnis verwenden, z. B. {L_<em>&lt;STRINGNAME&gt;</em>}, wobei <em>&lt;STRINGNAME&gt;</em> der Name der übersetzten Zeichenfolge ist, die Sie hinzufügen möchten. Beispielsweise wird {L_WROTE} als „schrieb“ oder in der Übersetzung gemäß der Sprache des Benutzers angezeigt.<br /><br />Verwenden Sie den Platzhalter <em>{TIME}</em>, um die seit dem vorherigen Beitrag vergangene Zeit in das Trennzeichen einzufügen.',
 ]);

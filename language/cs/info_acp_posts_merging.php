@@ -34,7 +34,6 @@ if (empty($lang) || !is_array($lang))
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 
 $lang = array_merge($lang, [
-	'ACP_POSTS_MERGING'				=> 'Slučování příspěvků',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'Slučování příspěvků',
 	'ACP_POSTS_MERGING_SEPARATOR' => 'Oddělovač',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Zde můžete zvolit nastavení rozšíření Slučování příspěvků.',
@@ -63,6 +62,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Vyloučená fóra',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'Slučování příspěvků <strong>bude ve vybraných fórech vypnuto</strong>. Pokud nevyberete žádné fórum, bude slučování příspěvků fungovat ve všech fórech.<br />Více fór vyberete/zrušíte výběr podržením <samp>CTRL</samp> a kliknutím.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'Seznam vyloučených fór není platný.',
-	'MERGE_SEPARATOR'				=> 'Oddělovač',
-	'MERGE_SEPARATOR_EXPLAIN'		=> 'Zde můžete nastavit podobu oddělovače, který bude zobrazen mezi sloučenými příspěvky.<br />Můžete používat tagy BBCode.<br /><br />Můžete také použít jakékoliv řetězce jazykových lokalizací ve složce language/ následujícím způsobem: {L_<em>&lt;ŘETĚZEC&gt;</em>} kde <em>&lt;ŘETĚZEC&gt;</em> je název přeloženého řetězce, který chcete přidat. Příklad: {L_WROTE} bude v příspěvku zobrazeno jako „napsal“ v závislosti na uživatelově nastavení jazyka.<br /><br />Pro zobrazení doby uplynulé mezi sloučením můžete použít následující zástupný symbol: <em>{TIME}</em>.',
 ]);

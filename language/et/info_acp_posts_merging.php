@@ -34,7 +34,6 @@ if (empty($lang) || !is_array($lang))
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 
 $lang = array_merge($lang, [
-	'ACP_POSTS_MERGING'				=> 'Postituste ühendamine',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'Postituste ühendamine',
 	'ACP_POSTS_MERGING_SEPARATOR'	=> 'Eraldaja',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Siin saad seadistada laienduse "Postituste Ühendamine" seadeid.',
@@ -63,6 +62,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Välistatud foorumid',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'Postituste ühendamise funktsioon <strong>lülitatakse valitud foorumites välja</strong>. Kui te ei vali ühtegi foorumit, kasutatakse postituste ühendamist kõigis foorumites.<br />Mitme foorumi valimiseks/tühistamiseks hoidke all <samp>CTRL</samp> ja klõpsake.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'Välistatud foorumite nimekiri on sobimatu.',
-	'MERGE_SEPARATOR'				=> 'Separator',
-	'MERGE_SEPARATOR_EXPLAIN'		=> 'Siin saate seadistada eraldaja, mis kuvatakse ühendatud sõnumi osade vahel.<br />Võite kasutada BBCode, mida töödeldakse vastavalt foorumi või sõnumi seadetele.<br /><br />Võite kasutada ka mis tahes keelefailis olevat keelestringi kujul {L_<em>&lt;STRINGNAME&gt;</em>}, kus <em>&lt;STRINGNAME&gt;</em> on lisatava tõlgitud stringi nimi. Näiteks {L_WROTE} kuvatakse kujul „kirjutas“ või selle tõlkena vastavalt kasutaja keelele.<br /><br />Kasutage kohatäidet <em>{TIME}</em>, et lisada eraldajasse postituste vahel möödunud aeg.',
 ]);

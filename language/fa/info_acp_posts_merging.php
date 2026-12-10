@@ -34,7 +34,6 @@ if (empty($lang) || !is_array($lang))
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 
 $lang = array_merge($lang, [
-	'ACP_POSTS_MERGING'				=> 'پیوند ارسالها',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'پیوند ارسالها',
 	'ACP_POSTS_MERGING_SEPARATOR'	=> 'جداکننده',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'اینجا مکانی است برای اعمال تنظیمات بر روی افزونه پیوند ارسالها',
@@ -63,6 +62,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'انجمن های جداشده',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'قابلیت پیوند ارسالها <strong>در انجمن‌های انتخاب‌شده غیرفعال خواهد شد</strong>. برای استفاده از پیوند ارسالها در همه انجمن‌ها، هیچ انجمنی انتخاب نکنید.<br />برای انتخاب/لغو انتخاب چند انجمن، کلید <samp>CTRL</samp> را نگه دارید و کلیک کنید.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'فهرست انجمن‌های جداشده نامعتبر است.',
-	'MERGE_SEPARATOR'				=> 'Separator',
-	'MERGE_SEPARATOR_EXPLAIN'		=> 'در اینجا می‌توانید جداکننده‌ای را تنظیم کنید که بین بخش‌های پیوندخورده پیام نمایش داده می‌شود.<br />می‌توانید از BBCodeهایی استفاده کنید که بر اساس تنظیمات انجمن یا پیام پردازش می‌شوند.<br /><br />همچنین می‌توانید هر رشته زبانی موجود در پوشه language/ را به این شکل استفاده کنید: {L_<em>&lt;STRINGNAME&gt;</em>} که در آن <em>&lt;STRINGNAME&gt;</em> نام رشته ترجمه‌شده‌ای است که می‌خواهید اضافه کنید. برای مثال، {L_WROTE} به صورت «نوشت» یا ترجمه آن بر اساس زبان کاربر نمایش داده می‌شود.<br /><br />از جایگزین <em>{TIME}</em> برای درج زمان سپری‌شده بین ارسال‌ها در جداکننده استفاده کنید.',
 ]);

@@ -34,7 +34,6 @@ if (empty($lang) || !is_array($lang))
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 
 $lang = array_merge($lang, [
-	'ACP_POSTS_MERGING'				=> 'Gönderi birleştirme',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'Gönderi birleştirme',
 	'ACP_POSTS_MERGING_SEPARATOR'	=> 'Ayırıcı',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Buradan gönderi birleştirme eklentisinin ayarlarını düzenleyebilirsiniz.',
@@ -63,6 +62,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Hariç tutulan forumlar',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'Gönderi birleştirme özelliği <strong>seçilen forumlarda devre dışı bırakılacak</strong>. Tüm forumlarda gönderi birleştirmeyi kullanmak için hiçbir forum seçmeyin.<br />Birden fazla forumu seçmek/seçimi kaldırmak için <samp>CTRL</samp> tuşunu basılı tutup tıklayın.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'Hariç tutulan forumlar listesi geçersiz.',
-	'MERGE_SEPARATOR'				=> 'Separator',
-	'MERGE_SEPARATOR_EXPLAIN'		=> 'Burada birleştirilen ileti parçaları arasında görünecek ayırıcıyı yapılandırabilirsiniz.<br />Pano veya ileti ayarlarına göre işlenecek BBCode’lar kullanabilirsiniz.<br /><br />Ayrıca language/ dizininizde bulunan herhangi bir dil dizesini şu şekilde kullanabilirsiniz: {L_<em>&lt;STRINGNAME&gt;</em>}; burada <em>&lt;STRINGNAME&gt;</em> eklemek istediğiniz çevrilmiş dizenin adıdır. Örneğin {L_WROTE}, kullanıcının diline göre “yazdı” veya çevirisi olarak görüntülenir.<br /><br />Gönderiler arasında geçen süreyi ayırıcıya eklemek için <em>{TIME}</em> yer tutucusunu kullanın.',
 ]);

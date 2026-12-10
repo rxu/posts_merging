@@ -35,7 +35,6 @@ if (empty($lang) || !is_array($lang))
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 
 $lang = array_merge($lang, [
-	'ACP_POSTS_MERGING'				=> 'دمج المشاركات ',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'دمج المشاركات ',
 	'ACP_POSTS_MERGING_SEPARATOR'	=> 'الفاصل',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'من هنا تستطيع ضبط الإعدادات لهذه الإضافة.',
@@ -64,6 +63,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'استبعاد المنتديات ',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'سيتم <strong>تعطيل ميزة دمج المُشاركات في المنتديات المحددة</strong>. لا تحدد أي منتدى لاستخدام ميزة دمج المُشاركات في جميع المنتديات.<br />لتحديد/إلغاء تحديد عدة منتديات، اضغط باستمرار على <samp>CTRL</samp> وانقر.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'قائمة المنتديات المستبعدة غير صالحة.',
-	'MERGE_SEPARATOR'				=> 'الفاصل ',
-	'MERGE_SEPARATOR_EXPLAIN'		=> 'من هنا تستطيع إعداد الفاصل الذي سيظهر بين المُشاركات التي تم دمجها.<br />تستطيع استخدام أكواد الكتابة BBCodes التي سيتم تحليلها بحسب إعدادات المنتدى أو المُشاركة.<br /><br />تستطيع أيضاً استخدام أي سلسلة لغة موجودة في مجلد اللغة لديك مثل هذا : {L_<em>&lt;STRINGNAME&gt;</em>} حيث أن الـ <em>&lt;STRINGNAME&gt;</em> هو إسم السلسلة المُترجمة التي تريد إضافتها. على سبيل المثال : {L_WROTE} سوف تظهر كـ “كتب” أو الكلمة المُترجمة بحسب اللغة المُستخدمة بواسطة العضو.<br /><br />استخدم العنصر <em>{TIME}</em> ( مرة واحدة ) لإضافة الوقت الذي مر بين ا.',
 ]);

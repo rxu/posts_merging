@@ -34,7 +34,6 @@ if (empty($lang) || !is_array($lang))
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 
 $lang = array_merge($lang, [
-	'ACP_POSTS_MERGING'				=> 'Posts merging',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'Posts merging',
 	'ACP_POSTS_MERGING_SEPARATOR' => 'Separator',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Here you can apply settings for Posts merging extension.',
@@ -63,6 +62,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Excluded forums',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'Posts merging feature <strong>will be disabled in selected forums</strong>. Select no forum to use posts merging functionality in all forums.<br />Select/Deselect multiple forums by holding <samp>CTRL</samp> and clicking.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'The list of excluded forums is invalid.',
-	'MERGE_SEPARATOR'				=> 'Separator',
-	'MERGE_SEPARATOR_EXPLAIN'		=> 'Here you can configure the separator which will appear between the merged message parts.<br />You can use BBCodes which will be parsed in according to the board or message settings.<br /><br />You can also use any language string present in your language/ directory like this: {L_<em>&lt;STRINGNAME&gt;</em>} where <em>&lt;STRINGNAME&gt;</em> is the name of the translated string you want to add. For example, {L_WROTE} will be displayed as “wrote” or its translation according to user’s locale.<br /><br />Use <code>{TIME}</code> placeholder to put into the separator the time elapsed before merging posts.',
 ]);

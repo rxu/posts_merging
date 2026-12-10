@@ -34,7 +34,6 @@ if (empty($lang) || !is_array($lang))
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 
 $lang = array_merge($lang, [
-	'ACP_POSTS_MERGING'				=> 'Fusionar mensajes',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'Fusionar mensajes',
 	'ACP_POSTS_MERGING_SEPARATOR' => 'Separador',
 	'ACP_POSTS_MERGING_EXPLAIN'		=> 'Aquí puede aplicar los ajustes para la extensión Fusionar mensajes.',
@@ -63,6 +62,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Foros excluidos',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'La función de fusión de mensajes <strong>se desactivará en los foros seleccionados</strong>. No seleccione ningún foro para usar la fusión de mensajes en todos los foros.<br />Seleccione/Deseleccione varios foros manteniendo pulsada la tecla <samp>CTRL</samp> y haciendo clic.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'La lista de foros excluidos no es válida.',
-	'MERGE_SEPARATOR'				=> 'Separador',
-	'MERGE_SEPARATOR_EXPLAIN'		=> 'Aquí puede configurar el separador que aparecerá entre las partes del mensaje fusionado.<br />Puede usar BBCodes que se analizará en función de la configuración del foro o del mensaje.<br /><br />También puede usar cualquier cadena de idioma presente en su directorio de language/ como esta: {L_<em>&lt;STRINGNAME&gt;</em>} dónde <em>&lt;STRINGNAME&gt;</em> es el nombre de la cadena traducida que desea agregar. Por ejemplo, {L_WROTE} se mostrará como “escribió” o su traducción de acuerdo con la configuración regional del usuario.<br /><br />Use <em>{TIME}</em> marcador de posición para incluir el tiempo transcurrido entre la fusión en el separador.',
 ]);

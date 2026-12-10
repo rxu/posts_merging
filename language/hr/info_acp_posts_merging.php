@@ -35,7 +35,6 @@ if (empty($lang) || !is_array($lang))
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 
 $lang = array_merge($lang, [
-	'ACP_POSTS_MERGING'				=>'Spajanje postova',
 	'ACP_POSTS_MERGING_SETTINGS'	=> 'Spajanje postova',
 	'ACP_POSTS_MERGING_SEPARATOR' => 'Razdjelnik',
 	'ACP_POSTS_MERGING_EXPLAIN'		=>'Ovdje možeš podesiti postavke ekstenzije “Spajanje postova”.',
@@ -64,6 +63,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=>'Izuzeti forumi',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'Značajka spajanja postova <strong>bit će onemogućena u odabranim forumima</strong>. Ne odaberite nijedan forum da biste koristili spajanje postova u svim forumima.<br />Odaberite/poništite odabir više foruma držeći <samp>CTRL</samp> i klikćući.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'Popis izuzetih foruma nije valjan.',
-	'MERGE_SEPARATOR'				=>'Razdjelnik',
-	'MERGE_SEPARATOR_EXPLAIN'		=>'Ovdje možeš podesiti razdjelnik koji će se pojaviti između spojenih dijelova poruke.<br />Možeš koristiti BBKodove koji će biti parsirani u skladu s postavkama foruma/poruka.<br /><br />Također, možeš koristiti bilo koju, u tvojoj jezičnoj mapi postojeću, jezičnu varijablu/niz tipa: {L_<em>&lt;STRINGNAME&gt;</em>} gdje je <em>&lt;STRINGNAME&gt;</em> ime prevedene jezične varijable/niza kojeg želiš dodati. Npr., {L_WROTE} će biti prikazano kao “wrote” odnosno kao što je prevedeno u lokaliziranom jezičnom paketu [“je napisao/la”].<br /><br />Za uključivanje vremena prošlog između spajanja razdjelnikom, koristi <em>{TIME}</em>.',
 ]);
