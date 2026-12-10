@@ -13,29 +13,35 @@
 .postsmerging-topics [hidden] {
 	display: none !important;
 }
-.postsmerging-topics:not(.postsmerging-topics-js) .postsmerging-topics-add,
+.postsmerging-topics:not(.postsmerging-topics-js) .postsmerging-topics-search,
 .postsmerging-topics:not(.postsmerging-topics-js) .postsmerging-topics-empty,
 .postsmerging-topics:not(.postsmerging-topics-js) .postsmerging-topics-body {
 	display: none;
 }
-.postsmerging-topics-add {
-	display: flex;
-	align-items: center;
-	gap: 4px;
-	margin-bottom: 4px;
+.postsmerging-topics-search {
+	position: relative;
+	margin-bottom: 6px;
 }
 .postsmerging-topic-input {
-	flex: 0 1 320px;
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
 }
 .postsmerging-topic-suggestions {
+	position: absolute;
+	top: 100%;
+	right: 0;
+	left: 0;
+	z-index: 100;
 	max-height: 200px;
 	overflow-y: auto;
-	margin: 0 0 6px;
 	border: 1px solid #ccc;
 	background: #fff;
 }
 .postsmerging-topic-suggestion {
-	display: block;
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
 	padding: 4px 6px;
 	cursor: pointer;
 }
@@ -43,16 +49,19 @@
 .postsmerging-topic-suggestion-active {
 	background: #e8f0f8;
 }
-.postsmerging-topic-suggestion-added {
-	color: #999;
-}
 .postsmerging-topic-suggestion-id {
-	margin-right: 4px;
 	color: #666;
+}
+.postsmerging-topic-suggestion-title {
+	flex: 1 1 auto;
 }
 .postsmerging-topic-suggestion-forum {
-	margin-left: 4px;
 	color: #666;
+	white-space: nowrap;
+}
+.postsmerging-topic-suggestion-add {
+	color: #105289;
+	font-weight: bold;
 }
 .postsmerging-topic-suggestions-empty {
 	padding: 4px 6px;
@@ -65,14 +74,24 @@
 .postsmerging-topics-header {
 	display: flex;
 	align-items: center;
-	gap: 6px;
-	margin-bottom: 4px;
+	justify-content: space-between;
+	padding: 3px 6px;
+	border: 1px solid #ccc;
+	border-bottom: 0;
+	background: #f5f5f5;
 }
 .postsmerging-topics-count {
-	margin-right: auto;
+	font-weight: bold;
 }
-.postsmerging-topics-filter {
-	width: 180px;
+.postsmerging-topics-clear {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: #105289;
+	cursor: pointer;
+}
+.postsmerging-topics-clear:hover {
+	text-decoration: underline;
 }
 .postsmerging-topics-list {
 	max-height: 200px;

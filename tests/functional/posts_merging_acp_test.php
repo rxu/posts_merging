@@ -99,10 +99,10 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$this->assertCount(1, $crawler->filter('.postsmerging-topics'));
 		$this->assertCount(1, $crawler->filter('.postsmerging-topics-list'));
 		$this->assertCount(1, $crawler->filter('textarea[name="config[postsmerging_excluded_topics]"]'));
+		$this->assertCount(1, $crawler->filter('.postsmerging-topics-search'));
 		$this->assertCount(1, $crawler->filter('.postsmerging-topic-input'));
-		$this->assertCount(1, $crawler->filter('.postsmerging-topic-add'));
 		$this->assertCount(1, $crawler->filter('.postsmerging-topic-suggestions'));
-		$this->assertCount(1, $crawler->filter('.postsmerging-topics-filter'));
+		$this->assertCount(1, $crawler->filter('.postsmerging-topics-header'));
 		$this->assertCount(1, $crawler->filter('.postsmerging-topics-clear'));
 		$this->assertCount(1, $crawler->filter('.postsmerging-topics-count'));
 		$this->assertCount(1, $crawler->filter('.postsmerging-topics-empty'));

@@ -22,13 +22,11 @@
 		this.$container = $container;
 		this.$textarea = $container.find('.postsmerging-topics-textarea');
 		this.$input = $container.find('.postsmerging-topic-input');
-		this.$add = $container.find('.postsmerging-topic-add');
 		this.$feedback = $container.find('.postsmerging-topic-feedback');
 		this.$suggestions = $container.find('.postsmerging-topic-suggestions');
 		this.$empty = $container.find('.postsmerging-topics-empty');
 		this.$body = $container.find('.postsmerging-topics-body');
 		this.$count = $container.find('.postsmerging-topics-count');
-		this.$filter = $container.find('.postsmerging-topics-filter');
 		this.$clear = $container.find('.postsmerging-topics-clear');
 		this.$list = $container.find('.postsmerging-topics-list');
 		this.$form = $container.closest('form');
@@ -46,6 +44,7 @@
 		this.initialList = this.$list.html();
 		this.initialValue = this.$textarea.val();
 		this.suggestions = [];
+		this.lastResults = [];
 		this.activeIndex = -1;
 		this.lastQuery = '';
 		this.request = null;
@@ -59,13 +58,8 @@
 
 		this.$container.addClass('postsmerging-topics-js');
 
-		this.$add.on('click', function(event) {
-			event.preventDefault();
-			self.commit();
-		});
-
 		this.$input.on('input', function() {
-			self.suggest();
+			self.refresh();
 		});
 
 		this.$input.on('keydown', function(event) {
@@ -94,16 +88,6 @@
 			self.sync();
 		});
 
-		this.$filter.on('input', function() {
-			self.applyFilter();
-		});
-
-		this.$filter.on('keydown', function(event) {
-			if (event.which === 13) {
-				event.preventDefault();
-			}
-		});
-
 		this.$clear.on('click', function(event) {
 			event.preventDefault();
 
@@ -127,7 +111,6 @@
 				window.clearTimeout(self.timer);
 				self.$list.html(self.initialList);
 				self.$textarea.val(self.initialValue);
-				self.$filter.val('');
 				self.$input.val('');
 				self.closeSuggestions();
 				self.showFeedback('', false);
@@ -148,10 +131,12 @@
 		return trim(this.$input.val());
 	};
 
-	TopicPicker.prototype.suggest = function() {
+	TopicPicker.prototype.refresh = function() {
 		var self = this;
 		var query = this.query();
 
+		this.updateState();
+		this.applyFilter();
 		this.showFeedback('', false);
 		window.clearTimeout(this.timer);
 
@@ -162,11 +147,6 @@
 
 		if (/^[0-9]+$/.test(query)) {
 			this.search(query);
-			return;
-		}
-
-		if (query.length < 2) {
-			this.closeSuggestions();
 			return;
 		}
 
@@ -183,14 +163,23 @@
 			return;
 		}
 
-		if (this.suggestions.length && this.lastQuery === query) {
-			this.choose(this.activeIndex >= 0 ? this.activeIndex : 0);
+		if (this.lastQuery === query) {
+			if (this.suggestions.length) {
+				this.choose(this.activeIndex >= 0 ? this.activeIndex : 0);
+			} else if (this.lastResults.length) {
+				this.showFeedback(this.lang.already, false);
+			} else {
+				this.showFeedback(this.lang.noResults, true);
+			}
+
 			return;
 		}
 
-		this.search(query, function(topics) {
-			if (topics.length) {
+		this.search(query, function(topics, addable) {
+			if (addable.length) {
 				self.choose(0);
+			} else if (topics.length) {
+				self.showFeedback(self.lang.already, false);
 			} else {
 				self.showFeedback(self.lang.noResults, true);
 			}
@@ -220,10 +209,11 @@
 			var topics = (data && data.success && data.topics) ? data.topics : [];
 
 			self.lastQuery = query;
+			self.lastResults = topics;
 			self.renderSuggestions(topics);
 
 			if (done) {
-				done(topics);
+				done(topics, self.suggestions);
 			}
 		}).fail(function(request, status) {
 			self.request = null;
@@ -239,47 +229,60 @@
 
 	TopicPicker.prototype.renderSuggestions = function(topics) {
 		var self = this;
+		var addable = [];
 
 		this.$suggestions.empty();
-		this.suggestions = topics;
+		this.activeIndex = -1;
 
-		if (!topics.length) {
-			this.activeIndex = -1;
-			$('<div>')
-				.addClass('postsmerging-topic-suggestions-empty')
-				.text(this.lang.noResults)
-				.appendTo(this.$suggestions);
-		} else {
-			$.each(topics, function(index, topic) {
-				var $item = $('<div>')
-					.addClass('postsmerging-topic-suggestion')
-					.attr({
-						role: 'option',
-						id: 'postsmerging_topic_suggestion_' + index,
-						'data-index': index
-					});
+		$.each(topics, function(index, topic) {
+			if (!self.has(topic.topic_id)) {
+				addable.push(topic);
+			}
+		});
 
-				if (self.has(topic.topic_id)) {
-					$item.addClass('postsmerging-topic-suggestion-added');
-				}
+		this.suggestions = addable;
+		this.$list.find('.postsmerging-topics-nomatch').prop('hidden', true);
 
-				$('<span>').addClass('postsmerging-topic-suggestion-id').text('#' + parseInt(topic.topic_id, 10)).appendTo($item);
-				$('<span>').addClass('postsmerging-topic-suggestion-title').text(topic.topic_title || ('#' + topic.topic_id)).appendTo($item);
+		if (!addable.length) {
+			this.$suggestions.prop('hidden', true);
+			this.$input.attr('aria-expanded', 'false').removeAttr('aria-activedescendant');
 
-				if (topic.forum_name) {
-					$('<span>').addClass('postsmerging-topic-suggestion-forum').text(topic.forum_name).appendTo($item);
-				}
+			if (!topics.length) {
+				$('<div>')
+					.addClass('postsmerging-topic-suggestions-empty')
+					.text(this.lang.noResults)
+					.appendTo(this.$suggestions);
+				this.$suggestions.prop('hidden', false);
+				this.$input.attr('aria-expanded', 'true');
+			}
 
-				$item.appendTo(self.$suggestions);
-			});
+			return;
 		}
+
+		$.each(addable, function(index, topic) {
+			var $item = $('<div>')
+				.addClass('postsmerging-topic-suggestion')
+				.attr({
+					role: 'option',
+					id: 'postsmerging_topic_suggestion_' + index,
+					'data-index': index
+				});
+
+			$('<span>').addClass('postsmerging-topic-suggestion-id').text('#' + parseInt(topic.topic_id, 10)).appendTo($item);
+			$('<span>').addClass('postsmerging-topic-suggestion-title').text(topic.topic_title || ('#' + topic.topic_id)).appendTo($item);
+
+			if (topic.forum_name) {
+				$('<span>').addClass('postsmerging-topic-suggestion-forum').text(topic.forum_name).appendTo($item);
+			}
+
+			$('<span>').addClass('postsmerging-topic-suggestion-add').attr('aria-hidden', 'true').text('+').appendTo($item);
+
+			$item.appendTo(self.$suggestions);
+		});
 
 		this.$suggestions.prop('hidden', false);
 		this.$input.attr('aria-expanded', 'true');
-
-		if (topics.length) {
-			this.highlight(0);
-		}
+		this.highlight(0);
 	};
 
 	TopicPicker.prototype.highlight = function(index) {
@@ -310,10 +313,12 @@
 
 	TopicPicker.prototype.closeSuggestions = function() {
 		this.suggestions = [];
+		this.lastResults = [];
 		this.activeIndex = -1;
 		this.lastQuery = '';
 		this.$suggestions.empty().prop('hidden', true);
 		this.$input.attr('aria-expanded', 'false').removeAttr('aria-activedescendant');
+		this.applyFilter();
 	};
 
 	TopicPicker.prototype.choose = function(index) {
@@ -371,7 +376,6 @@
 		this.insertRow($row, id);
 
 		this.$input.val('');
-		this.$filter.val('');
 		this.closeSuggestions();
 		this.showFeedback('', false);
 		this.sync();
@@ -409,10 +413,8 @@
 	};
 
 	TopicPicker.prototype.applyFilter = function() {
-		var query = String(this.$filter.val()).toLowerCase();
+		var query = trim(String(this.$input.val()).toLowerCase());
 		var visible = 0;
-
-		query = trim(query);
 
 		this.$list.find('.postsmerging-topic-row').each(function() {
 			var $row = $(this);
@@ -428,6 +430,15 @@
 		});
 
 		this.$list.find('.postsmerging-topics-nomatch').prop('hidden', !(query && visible === 0));
+	};
+
+	TopicPicker.prototype.updateState = function() {
+		var total = this.$list.find('.postsmerging-topic-row').length;
+
+		this.$count.text(format(this.lang.count, total));
+		this.$body.prop('hidden', total === 0);
+		this.$empty.prop('hidden', total > 0);
+		this.$clear.prop('hidden', total < 2);
 	};
 
 	TopicPicker.prototype.showFeedback = function(message, isError) {
@@ -455,19 +466,8 @@
 			return a - b;
 		});
 
-		var count = ids.length;
-
 		this.$textarea.val(ids.join(','));
-		this.$empty.prop('hidden', count > 0);
-		this.$body.prop('hidden', count === 0);
-		this.$count.text(format(this.lang.count, count));
-		this.$filter.prop('hidden', count <= 5);
-		this.$clear.prop('hidden', count < 2);
-
-		if (count <= 5) {
-			this.$filter.val('');
-		}
-
+		this.updateState();
 		this.applyFilter();
 	};
 

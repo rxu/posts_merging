@@ -7,27 +7,23 @@
 	data-l-error="{{ lang('MERGE_NO_TOPICS_REQUEST_ERROR')|e('html_attr') }}"
 	data-l-clear-confirm="{{ lang('MERGE_NO_TOPICS_CLEAR_CONFIRM')|e('html_attr') }}">
 
-	<div class="postsmerging-topics-add">
+	<div class="postsmerging-topics-search">
 		<input type="text" class="text postsmerging-topic-input"
 			placeholder="{{ lang('MERGE_NO_TOPICS_SEARCH')|e('html_attr') }}"
 			aria-label="{{ lang('MERGE_NO_TOPICS_SEARCH')|e('html_attr') }}"
 			autocomplete="off" role="combobox" aria-autocomplete="list"
 			aria-expanded="false" aria-controls="postsmerging_topic_suggestions" />
-		<input type="button" class="button2 postsmerging-topic-add" value="{{ lang('MERGE_NO_TOPICS_ADD')|e('html_attr') }}" />
+		<div class="postsmerging-topic-suggestions" id="postsmerging_topic_suggestions" role="listbox" hidden></div>
 	</div>
 
 	<div class="postsmerging-topic-feedback" aria-live="polite" hidden></div>
-	<div class="postsmerging-topic-suggestions" id="postsmerging_topic_suggestions" role="listbox" hidden></div>
 
 	<p class="postsmerging-topics-empty"{% if not S_TOPICS_EMPTY %} hidden{% endif %}>{{ lang('MERGE_NO_TOPICS_EMPTY') }}</p>
 
 	<div class="postsmerging-topics-body"{% if S_TOPICS_EMPTY %} hidden{% endif %}>
 		<div class="postsmerging-topics-header">
-			<span class="postsmerging-topics-count"></span>
-			<input type="text" class="text postsmerging-topics-filter" hidden
-				placeholder="{{ lang('MERGE_NO_TOPICS_FILTER')|e('html_attr') }}"
-				aria-label="{{ lang('MERGE_NO_TOPICS_FILTER')|e('html_attr') }}" />
-			<input type="button" class="button2 postsmerging-topics-clear" value="{{ lang('MERGE_NO_TOPICS_CLEAR')|e('html_attr') }}" hidden />
+			<span class="postsmerging-topics-count">{{ lang('MERGE_NO_TOPICS_COUNT', TOPICS_COUNT) }}</span>
+			<input type="button" class="postsmerging-topics-clear" value="{{ lang('MERGE_NO_TOPICS_CLEAR')|e('html_attr') }}" hidden />
 		</div>
 
 		<div class="postsmerging-topics-list">

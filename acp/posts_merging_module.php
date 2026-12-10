@@ -705,6 +705,7 @@ class posts_merging_module
 			'TOPICS_SEARCH_URL'		=> $this->u_action . '&amp;action=topic_search',
 			'TOPICS_FIELD_NAME'		=> $key,
 			'TOPICS_FIELD_VALUE'	=> $this->escape($this->format_id_list($display_ids)),
+			'TOPICS_COUNT'			=> count($display_ids),
 			'S_TOPICS_EMPTY'		=> !count($display_ids),
 			'S_TOPICS_PRESERVED'	=> count($preserved) > 0,
 			'TOPICS_PRESERVED'		=> count($preserved) ? $language->lang('MERGE_NO_TOPICS_PRESERVED', count($preserved)) : '',
