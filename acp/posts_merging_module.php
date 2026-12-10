@@ -12,17 +12,23 @@ namespace rxu\postsmerging\acp;
 
 class posts_merging_module
 {
-	var $u_action;
-	var $new_config = [];
+	public $u_action;
+	public $new_config = [];
+
+	/** @var string ACP page title language key. */
+	public $page_title;
+
+	/** @var string ACP template name. */
+	public $tpl_name;
 
 	/** @var bool Whether the current admin is a founder. */
-	var $is_founder = false;
+	public $is_founder = false;
 
 	/** @var array|null Forum IDs the current admin can read; null for founders. */
-	var $readable_forum_ids = null;
+	public $readable_forum_ids = null;
 
 	/** @var bool Whether the access data has been initialized. */
-	var $access_initialized = false;
+	public $access_initialized = false;
 
 	function main($id, $mode)
 	{
@@ -242,8 +248,6 @@ class posts_merging_module
 				'S_FORUMS'		=> $s_forums,
 				'S_TOPICS'		=> $s_topics,
 			]);
-
-			unset($display_vars['vars'][$config_key]);
 		}
 
 		$template->assign_var('U_ACTION', $this->u_action);

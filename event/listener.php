@@ -120,7 +120,7 @@ class listener implements EventSubscriberInterface
 		$this->merge_interval = intval($this->config['postsmerging_interval']) * 3600;
 	}
 
-	static public function getSubscribedEvents()
+	public static function getSubscribedEvents()
 	{
 		return [
 			'core.display_forums_modify_sql'			=> 'modify_sql',

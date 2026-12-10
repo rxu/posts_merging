@@ -22,7 +22,7 @@ class v_3_1_0 extends \phpbb\db\migration\migration
 	const LEGACY_KEY = 'postsmerging_separator_text';
 	const DEFAULT_TEMPLATE = '{L_MERGE_SEPARATOR}';
 
-	static public function depends_on()
+	public static function depends_on()
 	{
 		return ['\rxu\postsmerging\migrations\v_3_0_1'];
 	}

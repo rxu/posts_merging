@@ -119,7 +119,7 @@ class helper
 			'WHERE' => "p.post_id = t.topic_last_post_id
 				AND t.topic_posts_unapproved = 0
 				AND t.topic_id = $topic_id
-				AND (f.forum_id = t.forum_id 
+				AND (f.forum_id = t.forum_id
 					OR f.forum_id = $forum_id)",
 		];
 

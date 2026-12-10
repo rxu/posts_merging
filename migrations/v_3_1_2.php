@@ -20,7 +20,7 @@ class v_3_1_2 extends \phpbb\db\migration\migration
 {
 	const CONFIG_KEY = 'postsmerging_excluded_topics';
 
-	static public function depends_on()
+	public static function depends_on()
 	{
 		return ['\rxu\postsmerging\migrations\v_3_1_1'];
 	}

@@ -19,7 +19,7 @@ namespace rxu\postsmerging\migrations;
  */
 class v_3_0_1 extends \phpbb\db\migration\migration
 {
-	static public function depends_on()
+	public static function depends_on()
 	{
 		return ['\rxu\postsmerging\migrations\v_3_0_0'];
 	}

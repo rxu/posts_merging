@@ -21,7 +21,7 @@ class v_3_1_1 extends \phpbb\db\migration\migration
 	const OLD_LANGNAME = 'ACP_POSTS_MERGING_SETTINGS';
 	const NEW_LANGNAME = 'SETTINGS';
 
-	static public function depends_on()
+	public static function depends_on()
 	{
 		return ['\rxu\postsmerging\migrations\v_3_1_0'];
 	}

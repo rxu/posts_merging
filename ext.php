@@ -19,7 +19,7 @@ class ext extends \phpbb\extension\base
 	/**
 	* Check whether or not the extension can be enabled.
 	* The current phpBB version should meet or exceed
-	* the minimum version required by this extension: 3.2.0
+	* the minimum version required by this extension: 3.3.0
 	*
 	* @return bool
 	* @access public
