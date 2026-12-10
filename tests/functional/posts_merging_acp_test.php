@@ -374,6 +374,53 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$this->assertNull($map['en']);
 	}
 
+	public function test_separator_special_characters_round_trip()
+	{
+		$this->login();
+		$this->admin_login();
+
+		$this->add_lang_ext('rxu/postsmerging', 'info_acp_posts_merging');
+		$this->add_lang_ext('rxu/postsmerging', 'info_acp_posts_merging_separator');
+
+		$posted_separator = 'Merged & "quoted" <tag> it\'s after {TIME}';
+		$stored_separator = 'Merged &amp; &quot;quoted&quot; &lt;tag&gt; it\'s after {TIME}';
+
+		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=separator");
+		$form = $crawler->selectButton('Submit')->form();
+		$form->setValues([
+			'separator_mode'				=> 'custom',
+			'postsmerging_separator_text'	=> $posted_separator,
+		]);
+		$crawler = self::submit($form);
+		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
+
+		$map = $this->get_separator_map();
+		$this->assertSame($stored_separator, $map['en']);
+
+		// The textarea must show the original text, not HTML entities.
+		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=separator");
+		$textarea = $crawler->filter('textarea[name="postsmerging_separator_text"]');
+		$this->assertSame($posted_separator, $textarea->text());
+
+		// Resubmitting the form without changes must not escape it again.
+		$form = $crawler->selectButton('Submit')->form();
+		$this->assertSame($posted_separator, $form['postsmerging_separator_text']->getValue());
+		$crawler = self::submit($form);
+		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
+
+		$map = $this->get_separator_map();
+		$this->assertSame($stored_separator, $map['en']);
+
+		// The preview receives the escaped value and displays it as text.
+		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=separator");
+		$form = $crawler->selectButton('Preview')->form();
+		$crawler = self::submit($form);
+		$preview = $crawler->filter('#merge-separator-preview')->text();
+		$this->assertStringContainsString('Merged & "quoted"', $preview);
+		$this->assertStringContainsString('it\'s after', $preview);
+		$this->assertStringNotContainsString('Merged &amp;', $preview);
+	}
+
 	public function test_saving_excluded_options()
 	{
 		$this->login();

@@ -369,6 +369,7 @@ class posts_merging_module
 
 		$selected_status = $language->lang($this->get_status_language_key($separator_mode));
 		$preview_template = $this->get_preview_template($separator, $separator_mode, $separator_text, $default_lang);
+		$separator_text_display = htmlspecialchars_decode($separator_text, ENT_COMPAT);
 
 		$template->assign_vars([
 			'S_ERROR'					=> count($error) > 0,
@@ -380,7 +381,7 @@ class posts_merging_module
 			'SELECTED_LANGUAGE_ISO'		=> $selected_lang,
 			'SELECTED_STATUS'			=> $selected_status,
 			'S_HAS_LANGUAGES'			=> count($languages) > 0,
-			'SEPARATOR_TEXT'			=> $separator_text,
+			'SEPARATOR_TEXT'			=> $separator_text_display,
 			'S_MISSING_TRANSLATION'		=> $separator->is_missing_builtin_translation($selected_lang),
 			'MISSING_TRANSLATION'		=> $language->lang('MERGE_SEPARATOR_MISSING_TRANSLATION', $default_language_name),
 			'S_SMILIES_ALLOWED'			=> true,
