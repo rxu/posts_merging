@@ -726,6 +726,7 @@ class posts_merging_module
 			return $posted_ids;
 		}
 
+		$posted_ids = array_filter($posted_ids, [$this, 'is_forum_readable']);
 		$old_ids = $this->get_legacy_id_array((string) $config['postsmerging_excluded_forums']);
 		$preserved = [];
 
