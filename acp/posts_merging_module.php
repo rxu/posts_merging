@@ -641,7 +641,8 @@ class posts_merging_module
 		{
 			$template->assign_block_vars('forums', [
 				'FORUM_ID'		=> (int) $forum_id,
-				'FORUM_NAME'	=> $this->escape($forum_row['forum_name']),
+				'FORUM_NAME'	=> truncate_string($forum_row['forum_name'], 45, 255, false, '…'),
+				'FORUM_TITLE'	=> $this->escape($forum_row['forum_name']),
 				'PADDING'		=> $forum_row['padding'],
 				'S_SELECTED'	=> in_array((int) $forum_id, $selected_ids, true),
 				'S_DISABLED'	=> (bool) $forum_row['disabled'],

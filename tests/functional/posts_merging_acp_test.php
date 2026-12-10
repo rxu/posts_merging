@@ -131,6 +131,45 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$this->assertSame('1', $crawler->filter('textarea[name="config[postsmerging_excluded_topics]"]')->text());
 	}
 
+	public function test_excluded_forums_truncate_long_names()
+	{
+		$this->login();
+		$this->admin_login();
+
+		$db = self::get_db();
+		$sql = 'SELECT forum_name
+			FROM ' . FORUMS_TABLE . '
+			WHERE forum_id = 2';
+		$result = $db->sql_query_limit($sql, 1);
+		$original_name = (string) $db->sql_fetchfield('forum_name');
+		$db->sql_freeresult($result);
+
+		$long_name = 'A very long forum name that should be truncated in the excluded forums list';
+
+		try
+		{
+			$sql = 'UPDATE ' . FORUMS_TABLE . "
+				SET forum_name = '" . $db->sql_escape($long_name) . "'
+				WHERE forum_id = 2";
+			$db->sql_query($sql);
+			$this->purge_cache();
+
+			$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging");
+			$option = $crawler->filter('#postsmerging_excluded_forums option[value="2"]');
+
+			$this->assertSame($long_name, $option->attr('title'));
+			$this->assertStringEndsWith('…', $option->text());
+		}
+		finally
+		{
+			$sql = 'UPDATE ' . FORUMS_TABLE . "
+				SET forum_name = '" . $db->sql_escape($original_name) . "'
+				WHERE forum_id = 2";
+			$db->sql_query($sql);
+			$this->purge_cache();
+		}
+	}
+
 	public function test_topic_search_endpoint()
 	{
 		$this->login();
