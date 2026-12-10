@@ -34,11 +34,12 @@ if (empty($lang) || !is_array($lang))
 // in a url you again do not need to specify an order e.g., 'Click %sHERE%s' is fine
 
 $lang = array_merge($lang, [
-	'MERGE_SEPARATOR'		=> "\n\n[size=85][color=green]Added in {TIME}:[/color][/size]\n",
+	'MERGE_SEPARATOR'		=> "\n\n[size=85][color=green]افزوده شده پس از {TIME}:[/color][/size]\n",
 	'MERGE_SUBJECT'			=> "[size=85][color=green]%s[/color][/size]\n",
-	'POSTS_MERGING_OPTION'	=> 'Do not merge with previous post',
+	'POSTS_MERGING_OPTION'	=> 'با ارسال قبلی پیوند نده',
 
 	'D_SECONDS'  => array(
+		0	=> 'کمتر از یک ثانیه',
 		1	=> '%d ثانیه',
 		2	=> '%d ثانیه',
 	),

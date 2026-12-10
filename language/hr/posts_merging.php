@@ -40,6 +40,7 @@ $lang = array_merge($lang, [
 	'POSTS_MERGING_OPTION'	=> 'Ne spajaj s prethodnim postom',
 
 	'D_SECONDS'	=> array(
+		0	=> 'manje od sekunde',
 		1	=> '%d sekunde',
 		2	=> 'sekundi %d',
 	),

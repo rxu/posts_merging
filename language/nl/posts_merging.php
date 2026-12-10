@@ -38,6 +38,7 @@ $lang = array_merge($lang, [
 	'POSTS_MERGING_OPTION'		=> 'Niet samenvoegen met vorig bericht',
 
 	'D_SECONDS'  => array(
+		0	=> 'minder dan een seconde',
 		1	=> '%d seconde',
 		2	=> '%d secondes',
 	),

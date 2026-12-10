@@ -39,6 +39,7 @@ $lang = array_merge($lang, [
 	'POSTS_MERGING_OPTION'	=> 'Önceki gönderi ile birleştirme',
 
 	'D_SECONDS'  => array(
+		0	=> 'bir saniyeden az',
 		1	=> '%d saniye',
 		2	=> '%d saniye',
 	),

@@ -38,6 +38,6 @@ if (empty($lang) || !is_array($lang))
 //
 
 $lang = array_merge($lang, [
-	'ACL_U_POSTS_MERGING'			=> 'Can use posts merging',
-	'ACL_U_POSTS_MERGING_IGNORE'		=> 'Can ignore posts merging<br /><em>Users, who have this permission, can use the “Do not merge with previous post” option.</em>',
+	'ACL_U_POSTS_MERGING'			=> 'Kan berichten samenvoegen',
+	'ACL_U_POSTS_MERGING_IGNORE'	=> 'Kan berichten samenvoegen negeren<br /><em>Gebruikers met deze machtiging kunnen de optie „Niet samenvoegen met vorig bericht“ gebruiken.</em>',
 ]);

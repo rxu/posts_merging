@@ -39,6 +39,7 @@ $lang = array_merge($lang, [
 	'POSTS_MERGING_OPTION'	=> 'Neslučovat s předchozím příspěvkem',
 
 	'D_SECONDS'  => array(
+		0	=> 'méně než sekunda',
 		1	=> '%d sekunda',
 		2	=> '%d sekundy',
 		3	=> '%d sekund',

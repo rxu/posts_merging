@@ -35,6 +35,7 @@ $lang = array_merge($lang, [
 	'MERGE_SUBJECT'			=> "[size=85][color=green]%s[/color][/size]\n",
 	'POSTS_MERGING_OPTION'	=> 'Ära ühenda eelmise postitusega',
 	'D_SECONDS'  => array(
+		0	=> 'vähem kui sekund',
 		1	=> '%d sekund',
 		2	=> '%d sekundit',
 	),

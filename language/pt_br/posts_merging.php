@@ -41,6 +41,7 @@ $lang = array_merge($lang, [
 	'POSTS_MERGING_OPTION'	=> 'Não mesclar com o post anterior',
 
 	'D_SECONDS'	=> array(
+		0	=> 'menos de um segundo',
 		1	=> '%d segundo',
 		2	=> '%d segundos',
 	),

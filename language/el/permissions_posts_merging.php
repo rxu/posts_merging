@@ -38,6 +38,6 @@ if (empty($lang) || !is_array($lang))
 //
 
 $lang = array_merge($lang, [
-	'ACL_U_POSTS_MERGING'			=> 'Can use posts merging',
-	'ACL_U_POSTS_MERGING_IGNORE'		=> 'Can ignore posts merging<br /><em>Users, who have this permission, can use the “Do not merge with previous post” option.</em>',
+	'ACL_U_POSTS_MERGING'			=> 'Μπορεί να χρησιμοποιεί τη συγχώνευση δημοσιεύσεων',
+	'ACL_U_POSTS_MERGING_IGNORE'	=> 'Μπορεί να αγνοεί τη συγχώνευση δημοσιεύσεων<br /><em>Οι χρήστες με αυτό το δικαίωμα μπορούν να χρησιμοποιούν την επιλογή «Να μη συγχωνεύεται με την προηγούμενη δημοσίευση».</em>',
 ]);
