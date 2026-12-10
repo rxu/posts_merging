@@ -1,4 +1,4 @@
-<select id="{{ FORUMS_FIELD_NAME }}" name="{{ FORUMS_FIELD_NAME }}[]" multiple="multiple">
+<select id="{{ FORUMS_FIELD_NAME }}" class="postsmerging-forums-select" name="{{ FORUMS_FIELD_NAME }}[]" multiple="multiple">
 	{% for forum in loops.forums %}
 	<option value="{{ forum.FORUM_ID }}" title="{{ forum.FORUM_TITLE }}"{% if forum.S_SELECTED %} selected="selected"{% endif %}{% if forum.S_DISABLED %} disabled="disabled" class="disabled-option"{% endif %}>{{ forum.PADDING }}{{ forum.FORUM_NAME }}</option>
 	{% endfor %}

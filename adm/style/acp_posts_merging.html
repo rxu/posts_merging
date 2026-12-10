@@ -29,6 +29,7 @@
 .postsmerging-topic-input {
 	display: block;
 	width: 100%;
+	max-width: none;
 	box-sizing: border-box;
 }
 .postsmerging-topic-suggestions {
@@ -173,6 +174,83 @@
 }
 .postsmerging-topics-js .postsmerging-topics-textarea {
 	display: none;
+}
+@media only screen and (max-width: 700px), only screen and (max-device-width: 700px) {
+	.postsmerging-topics-header {
+		flex-wrap: wrap;
+		gap: 2px 8px;
+	}
+	.postsmerging-forums-select {
+		width: 100%;
+		max-width: 100%;
+		box-sizing: border-box;
+	}
+	.postsmerging-topics-clear {
+		margin-left: auto;
+		padding: 4px 2px;
+	}
+	.postsmerging-topic-row {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		column-gap: 6px;
+		row-gap: 2px;
+		padding: 5px 6px;
+	}
+	.postsmerging-topic-id {
+		grid-column: 1;
+		grid-row: 1;
+	}
+	.postsmerging-topic-title {
+		grid-column: 2;
+		grid-row: 1;
+	}
+	.postsmerging-topic-remove {
+		display: inline-flex;
+		grid-column: 3;
+		grid-row: 1;
+		align-items: center;
+		justify-content: center;
+		align-self: start;
+		justify-self: end;
+		min-width: 28px;
+		min-height: 28px;
+		padding: 0 4px;
+		font-size: 20px;
+	}
+	.postsmerging-topic-forum {
+		grid-column: 2 / 4;
+		grid-row: 2;
+		max-width: none;
+		overflow: visible;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+	.postsmerging-topic-suggestion {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		column-gap: 6px;
+		row-gap: 2px;
+	}
+	.postsmerging-topic-suggestion-id {
+		grid-column: 1;
+		grid-row: 1;
+	}
+	.postsmerging-topic-suggestion-title {
+		grid-column: 2;
+		grid-row: 1;
+	}
+	.postsmerging-topic-suggestion-add {
+		grid-column: 3;
+		grid-row: 1;
+	}
+	.postsmerging-topic-suggestion-forum {
+		grid-column: 2 / 4;
+		grid-row: 2;
+		max-width: none;
+		overflow: visible;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
 }
 </style>
 
