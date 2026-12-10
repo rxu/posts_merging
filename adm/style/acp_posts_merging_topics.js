@@ -22,6 +22,7 @@
 		this.$container = $container;
 		this.$textarea = $container.find('.postsmerging-topics-textarea');
 		this.$input = $container.find('.postsmerging-topic-input');
+		this.$clearInput = $container.find('.postsmerging-topic-clear-input');
 		this.$feedback = $container.find('.postsmerging-topic-feedback');
 		this.$suggestions = $container.find('.postsmerging-topic-suggestions');
 		this.$empty = $container.find('.postsmerging-topics-empty');
@@ -62,6 +63,13 @@
 
 		this.$input.on('input', function() {
 			self.refresh();
+		});
+
+		this.$clearInput.on('click', function(event) {
+			event.preventDefault();
+			self.$input.val('');
+			self.refresh();
+			self.$input.trigger('focus');
 		});
 
 		this.$input.on('keydown', function(event) {
@@ -480,6 +488,7 @@
 		this.$body.prop('hidden', total === 0);
 		this.$empty.prop('hidden', total > 0);
 		this.$clear.prop('hidden', total < 2);
+		this.$clearInput.prop('hidden', String(this.$input.val()).length === 0);
 	};
 
 	TopicPicker.prototype.showFeedback = function(message, isError) {

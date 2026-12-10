@@ -45,6 +45,7 @@ $lang = array_merge($lang, [
 	'MERGE_NO_TOPICS_EXPLAIN'		=> 'Posts merging <strong>will be disabled in the listed topics</strong>. Type a topic ID or title to filter the list or add a topic; remove a topic with the × button. Click Submit to save the changes. Only topics from forums you can read are available; topics from forums you cannot read are kept unchanged.',
 	'MERGE_NO_TOPICS_INVALID'		=> 'The list of excluded topics is invalid. Use comma-separated positive integers only.',
 	'MERGE_NO_TOPICS_SEARCH'		=> 'Filter or add a topic',
+	'MERGE_NO_TOPICS_CLEAR_INPUT'	=> 'Clear search',
 	'MERGE_NO_TOPICS_CLEAR'			=> 'Clear list',
 	'MERGE_NO_TOPICS_CLEAR_CONFIRM'	=> 'Remove all excluded topics? Changes are saved after you click Submit.',
 	'MERGE_NO_TOPICS_NO_MATCHES'	=> 'No excluded topics match the filter.',
