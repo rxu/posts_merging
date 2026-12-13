@@ -51,6 +51,7 @@ $lang = array_merge($lang, [
 	'MERGE_SEPARATOR_STATUS_NONE'	=> 'Bez oddělovače',
 	'MERGE_SEPARATOR_STATUS_DEFAULT'	=> 'Výchozí jazyk',
 	'MERGE_SEPARATOR_USES_DEFAULT'	=> 'Používá oddělovač jazyka %s',
+	'MERGE_SEPARATOR_COLOR_CUSTOM'	=> 'Jiná barva',
 	'MERGE_SEPARATOR_CUSTOM_EXPLAIN'	=> 'Používá se v režimu „Vlastní“. Podporuje BBCode a zástupné symboly <code>{TIME}</code> (uplynulý čas) a <code>{L_...}</code> (jazykový řetězec, např. <code>{L_WROTE}</code>). Jazykové řetězce se řídí jazykem autora příspěvku; doslovný text se nepřekládá. Změny se projeví pouze u budoucích sloučených příspěvků.',
 	'MERGE_SEPARATOR_PREVIEW_EMPTY'	=> 'Oddělovač nebude přidán.',
 	'MERGE_SEPARATOR_MISSING_TRANSLATION'	=> 'Jazykový balíček neobsahuje vestavěný řetězec oddělovače. Místo něj bude použit oddělovač výchozího jazyka fóra (%s).',

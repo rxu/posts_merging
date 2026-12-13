@@ -51,6 +51,7 @@ $lang = array_merge($lang, [
 	'MERGE_SEPARATOR_STATUS_NONE'	=> 'Kein Trenner',
 	'MERGE_SEPARATOR_STATUS_DEFAULT'	=> 'Standardsprache',
 	'MERGE_SEPARATOR_USES_DEFAULT'	=> 'Verwendet den Trenner von %s',
+	'MERGE_SEPARATOR_COLOR_CUSTOM'	=> 'Andere Farbe',
 	'MERGE_SEPARATOR_CUSTOM_EXPLAIN'	=> 'Wird im Modus „Eigener“ verwendet. Unterstützt BBCode und die Platzhalter <code>{TIME}</code> (vergangene Zeit) und <code>{L_...}</code> (Sprachzeichenfolge, z. B. <code>{L_WROTE}</code>). Sprachzeichenfolgen folgen der Sprache des Autors; wörtlicher Text wird nicht übersetzt. Änderungen gelten nur für künftig zusammengefügte Beiträge.',
 	'MERGE_SEPARATOR_PREVIEW_EMPTY'	=> 'Es wird kein Trenner hinzugefügt.',
 	'MERGE_SEPARATOR_MISSING_TRANSLATION'	=> 'Das Sprachpaket enthält keine eingebaute Trenner-Zeichenfolge. Stattdessen wird der Trenner der Standardsprache des Boards (%s) verwendet.',

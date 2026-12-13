@@ -53,6 +53,7 @@ $lang = array_merge($lang, [
 	'MERGE_SEPARATOR_STATUS_NONE'	=> 'Ingen avgränsare',
 	'MERGE_SEPARATOR_STATUS_DEFAULT'	=> 'Standardspråk',
 	'MERGE_SEPARATOR_USES_DEFAULT'	=> 'Använder avgränsaren för %s',
+	'MERGE_SEPARATOR_COLOR_CUSTOM'	=> 'Annan färg',
 	'MERGE_SEPARATOR_CUSTOM_EXPLAIN'	=> 'Används i läget ”Anpassad”. Stöder BBCode och platshållarna <code>{TIME}</code> (förfluten tid) och <code>{L_...}</code> (språksträng, till exempel <code>{L_WROTE}</code>). Språksträngar följer författarens språk; literal text översätts inte. Ändringar gäller endast framtida sammanslagningar.',
 	'MERGE_SEPARATOR_PREVIEW_EMPTY'	=> 'Ingen avgränsare kommer att läggas till.',
 	'MERGE_SEPARATOR_MISSING_TRANSLATION'	=> 'Språkpaketet innehåller inte den inbyggda avgränsarsträngen. I stället används avgränsaren för forumets standardspråk (%s).',

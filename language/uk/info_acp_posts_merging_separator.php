@@ -51,6 +51,7 @@ $lang = array_merge($lang, [
 	'MERGE_SEPARATOR_STATUS_NONE'	=> 'Без розділювача',
 	'MERGE_SEPARATOR_STATUS_DEFAULT'	=> 'Мова за умовчанням',
 	'MERGE_SEPARATOR_USES_DEFAULT'	=> 'Використовує розділювач мови %s',
+	'MERGE_SEPARATOR_COLOR_CUSTOM'	=> 'Інший колір',
 	'MERGE_SEPARATOR_CUSTOM_EXPLAIN'	=> 'Використовується в режимі «Власний». Підтримує BBCode і заповнювачі <code>{TIME}</code> (минулий час) та <code>{L_...}</code> (мовний рядок, наприклад <code>{L_WROTE}</code>). Мовні рядки відповідають мові автора; буквальний текст не перекладається. Зміни застосовуються лише до майбутніх об’єднань.',
 	'MERGE_SEPARATOR_PREVIEW_EMPTY'	=> 'Розділювач не буде додано.',
 	'MERGE_SEPARATOR_MISSING_TRANSLATION'	=> 'Мовний пакет не містить вбудованого рядка розділювача. Замість нього буде використано розділювач мови форуму за умовчанням (%s).',

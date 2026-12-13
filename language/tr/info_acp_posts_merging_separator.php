@@ -51,6 +51,7 @@ $lang = array_merge($lang, [
 	'MERGE_SEPARATOR_STATUS_NONE'	=> 'Ayırıcı yok',
 	'MERGE_SEPARATOR_STATUS_DEFAULT'	=> 'Varsayılan dil',
 	'MERGE_SEPARATOR_USES_DEFAULT'	=> '%s dilinin ayırıcısını kullanır',
+	'MERGE_SEPARATOR_COLOR_CUSTOM'	=> 'Başka renk',
 	'MERGE_SEPARATOR_CUSTOM_EXPLAIN'	=> '«Özel» modunda kullanılır. BBCode ile <code>{TIME}</code> (geçen süre) ve <code>{L_...}</code> (dil dizesi, örneğin <code>{L_WROTE}</code>) yer tutucularını destekler. Dil dizeleri mesaj yazarının dilini izler; birebir metin çevrilmez. Değişiklikler yalnızca gelecekteki birleştirmeler için geçerlidir.',
 	'MERGE_SEPARATOR_PREVIEW_EMPTY'	=> 'Hiçbir ayırıcı eklenmeyecek.',
 	'MERGE_SEPARATOR_MISSING_TRANSLATION'	=> 'Dil paketi yerleşik ayırıcı dizesini içermiyor. Bunun yerine pano varsayılan dilinin (%s) ayırıcısı kullanılacak.',

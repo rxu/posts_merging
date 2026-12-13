@@ -52,6 +52,7 @@ $lang = array_merge($lang, [
 	'MERGE_SEPARATOR_STATUS_NONE'	=> 'Bez razdjelnika',
 	'MERGE_SEPARATOR_STATUS_DEFAULT'	=> 'Zadani jezik',
 	'MERGE_SEPARATOR_USES_DEFAULT'	=> 'Koristi razdjelnik jezika %s',
+	'MERGE_SEPARATOR_COLOR_CUSTOM'	=> 'Druga boja',
 	'MERGE_SEPARATOR_CUSTOM_EXPLAIN'	=> 'Koristi se u načinu rada „Prilagođeno“. Podržava BBCode i zamjenske oznake <code>{TIME}</code> (proteklo vrijeme) i <code>{L_...}</code> (jezični niz, npr. <code>{L_WROTE}</code>). Jezični nizovi prate jezik autora; doslovni tekst se ne prevodi. Promjene se primjenjuju samo na buduća spajanja.',
 	'MERGE_SEPARATOR_PREVIEW_EMPTY'	=> 'Razdjelnik neće biti dodan.',
 	'MERGE_SEPARATOR_MISSING_TRANSLATION'	=> 'Jezični paket ne sadrži ugrađeni niz razdjelnika. Umjesto njega koristit će se razdjelnik zadanog jezika foruma (%s).',

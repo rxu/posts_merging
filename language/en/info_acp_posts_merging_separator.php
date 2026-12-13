@@ -51,6 +51,7 @@ $lang = array_merge($lang, [
 	'MERGE_SEPARATOR_STATUS_NONE'			=> 'No separator',
 	'MERGE_SEPARATOR_STATUS_DEFAULT'		=> 'Default language',
 	'MERGE_SEPARATOR_USES_DEFAULT'			=> 'Uses the separator of %s',
+	'MERGE_SEPARATOR_COLOR_CUSTOM'			=> 'Other colour',
 	'MERGE_SEPARATOR_CUSTOM_EXPLAIN'		=> 'Used for the “Custom” mode. Supports BBCode and the placeholders <code>{TIME}</code> (elapsed time) and <code>{L_...}</code> (language string, for example <code>{L_WROTE}</code>). Language strings follow the poster’s language; literal text is not translated. Changes apply to future merged posts only.',
 	'MERGE_SEPARATOR_PREVIEW_EMPTY'			=> 'No separator will be added.',
 	'MERGE_SEPARATOR_MISSING_TRANSLATION'	=> 'The language pack does not contain the built-in separator string. The separator of the board default language (%s) will be used instead.',

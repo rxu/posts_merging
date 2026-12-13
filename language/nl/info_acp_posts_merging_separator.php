@@ -54,6 +54,7 @@ $lang = array_merge($lang, [
 	'MERGE_SEPARATOR_STATUS_NONE'	=> 'Geen scheidingsteken',
 	'MERGE_SEPARATOR_STATUS_DEFAULT'	=> 'Standaardtaal',
 	'MERGE_SEPARATOR_USES_DEFAULT'	=> 'Gebruikt het scheidingsteken van %s',
+	'MERGE_SEPARATOR_COLOR_CUSTOM'	=> 'Andere kleur',
 	'MERGE_SEPARATOR_CUSTOM_EXPLAIN'	=> 'Wordt gebruikt voor de modus ‘Aangepast’. Ondersteunt BBCode en de plaatsaanduidingen <code>{TIME}</code> (verstreken tijd) en <code>{L_...}</code> (taalstring, bijvoorbeeld <code>{L_WROTE}</code>). Taalstrings volgen de taal van de auteur; letterlijke tekst wordt niet vertaald. Wijzigingen gelden alleen voor toekomstige samengevoegde berichten.',
 	'MERGE_SEPARATOR_PREVIEW_EMPTY'	=> 'Er wordt geen scheidingsteken toegevoegd.',
 	'MERGE_SEPARATOR_MISSING_TRANSLATION'	=> 'Het taalpakket bevat geen ingebouwde scheidingstekenstring. In plaats daarvan wordt het scheidingsteken van de standaardtaal van het forum (%s) gebruikt.',

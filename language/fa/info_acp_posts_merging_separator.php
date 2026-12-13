@@ -51,6 +51,7 @@ $lang = array_merge($lang, [
 	'MERGE_SEPARATOR_STATUS_NONE'	=> 'بدون جداکننده',
 	'MERGE_SEPARATOR_STATUS_DEFAULT'	=> 'زبان پیش‌فرض',
 	'MERGE_SEPARATOR_USES_DEFAULT'	=> 'از جداکننده %s استفاده می‌کند',
+	'MERGE_SEPARATOR_COLOR_CUSTOM'	=> 'رنگ دیگر',
 	'MERGE_SEPARATOR_CUSTOM_EXPLAIN'	=> 'در حالت «اختصاصی» استفاده می‌شود. از BBCode و جایگزین‌های <code>{TIME}</code> (زمان سپری‌شده) و <code>{L_...}</code> (رشته زبان، مثلاً <code>{L_WROTE}</code>) پشتیبانی می‌کند. رشته‌های زبان از زبان نویسنده پیروی می‌کنند؛ متن عینی ترجمه نمی‌شود. تغییرات فقط بر پیوندهای آینده اعمال می‌شود.',
 	'MERGE_SEPARATOR_PREVIEW_EMPTY'	=> 'هیچ جداکننده‌ای اضافه نخواهد شد.',
 	'MERGE_SEPARATOR_MISSING_TRANSLATION'	=> 'بسته زبان رشته جداکننده مدمج را ندارد. در عوض از جداکننده زبان پیش‌فرض انجمن (%s) استفاده می‌شود.',

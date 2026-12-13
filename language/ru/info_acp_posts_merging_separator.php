@@ -51,6 +51,7 @@ $lang = array_merge($lang, [
 	'MERGE_SEPARATOR_STATUS_NONE'			=> 'Без разделителя',
 	'MERGE_SEPARATOR_STATUS_DEFAULT'		=> 'Язык по умолчанию',
 	'MERGE_SEPARATOR_USES_DEFAULT'			=> 'Используется разделитель языка «%s»',
+	'MERGE_SEPARATOR_COLOR_CUSTOM'			=> 'Другой цвет',
 	'MERGE_SEPARATOR_CUSTOM_EXPLAIN'		=> 'Используется в режиме «Свой разделитель». Поддерживаются BBCode и подстановки <code>{TIME}</code> (прошедшее время) и <code>{L_...}</code> (языковая строка, например <code>{L_WROTE}</code>). Языковые строки переводятся на язык автора сообщения; литеральный текст не переводится. Изменения применяются только к будущим объединениям.',
 	'MERGE_SEPARATOR_PREVIEW_EMPTY'			=> 'Разделитель не будет добавлен.',
 	'MERGE_SEPARATOR_MISSING_TRANSLATION'	=> 'В языковом пакете отсутствует встроенная строка разделителя. Будет использован разделитель языка по умолчанию (%s).',

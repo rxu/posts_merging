@@ -51,6 +51,7 @@ $lang = array_merge($lang, [
 	'MERGE_SEPARATOR_STATUS_NONE'	=> 'Eraldaja puudub',
 	'MERGE_SEPARATOR_STATUS_DEFAULT'	=> 'Vaikekeel',
 	'MERGE_SEPARATOR_USES_DEFAULT'	=> 'Kasutab keele %s eraldajat',
+	'MERGE_SEPARATOR_COLOR_CUSTOM'	=> 'Muu värv',
 	'MERGE_SEPARATOR_CUSTOM_EXPLAIN'	=> 'Kasutatakse režiimis „Kohandatud“. Toetab BBCode’i ja kohatäiteid <code>{TIME}</code> (möödunud aeg) ja <code>{L_...}</code> (keelestring, näiteks <code>{L_WROTE}</code>). Keelestringid järgivad postitaja keelt; sõnasõnalist teksti ei tõlgita. Muudatused kehtivad ainult tulevastele ühendatud postitustele.',
 	'MERGE_SEPARATOR_PREVIEW_EMPTY'	=> 'Eraldajat ei lisata.',
 	'MERGE_SEPARATOR_MISSING_TRANSLATION'	=> 'Keelepakett ei sisalda sisseehitatud eraldaja stringi. Selle asemel kasutatakse foorumi vaikekeele eraldajat (%s).',

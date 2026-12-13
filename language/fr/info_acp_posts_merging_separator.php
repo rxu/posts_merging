@@ -58,6 +58,7 @@ $lang = array_merge($lang, [
 	'MERGE_SEPARATOR_STATUS_NONE'	=> 'Sans séparateur',
 	'MERGE_SEPARATOR_STATUS_DEFAULT'	=> 'Langue par défaut',
 	'MERGE_SEPARATOR_USES_DEFAULT'	=> 'Utilise le séparateur de %s',
+	'MERGE_SEPARATOR_COLOR_CUSTOM'	=> 'Autre couleur',
 	'MERGE_SEPARATOR_CUSTOM_EXPLAIN'	=> 'Utilisé pour le mode « Personnalisé ». Prend en charge le BBCode et les substitutions <code>{TIME}</code> (temps écoulé) et <code>{L_...}</code> (chaîne de langue, par exemple <code>{L_WROTE}</code>). Les chaînes de langue suivent la langue de l’auteur ; le texte littéral n’est pas traduit. Les modifications ne s’appliquent qu’aux futures fusions.',
 	'MERGE_SEPARATOR_PREVIEW_EMPTY'	=> 'Aucun séparateur ne sera ajouté.',
 	'MERGE_SEPARATOR_MISSING_TRANSLATION'	=> 'Le pack de langue ne contient pas la chaîne de séparateur intégrée. Le séparateur de la langue par défaut du forum (%s) sera utilisé à la place.',

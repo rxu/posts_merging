@@ -52,6 +52,7 @@ $lang = array_merge($lang, [
 	'MERGE_SEPARATOR_STATUS_NONE'	=> 'بدون فاصل',
 	'MERGE_SEPARATOR_STATUS_DEFAULT'	=> 'اللغة الافتراضية',
 	'MERGE_SEPARATOR_USES_DEFAULT'	=> 'يستخدم فاصل %s',
+	'MERGE_SEPARATOR_COLOR_CUSTOM'	=> 'لون آخر',
 	'MERGE_SEPARATOR_CUSTOM_EXPLAIN'	=> 'يُستخدم في الوضع «مخصص». يدعم BBCode والبدائل <code>{TIME}</code> (الوقت المنقضي) و<code>{L_...}</code> (نص لغوي، مثل <code>{L_WROTE}</code>). تتبع النصوص اللغوية لغة كاتب المشاركة؛ ولا يُترجم النص الحرفي. تنطبق التغييرات على المشاركات المدمجة المستقبلية فقط.',
 	'MERGE_SEPARATOR_PREVIEW_EMPTY'	=> 'لن يُضاف أي فاصل.',
 	'MERGE_SEPARATOR_MISSING_TRANSLATION'	=> 'لا تحتوي حزمة اللغة على نص الفاصل المدمج. سيُستخدم فاصل لغة المنتدى الافتراضية (%s) بدلاً من ذلك.',
