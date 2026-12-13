@@ -140,7 +140,7 @@ class posts_merging_test extends \phpbb_functional_test_case
 		return self::submit($form);
 	}
 
-	protected function delete_post($post_id, $permanently = false)
+	protected function delete_post_via_form($post_id, $permanently = false)
 	{
 		$this->add_lang('posting');
 
@@ -459,7 +459,7 @@ class posts_merging_test extends \phpbb_functional_test_case
 
 		$this->assertNotEmpty($this->get_merging_row($second_post['post_id']));
 
-		$this->delete_post($second_post['post_id']);
+		$this->delete_post_via_form($second_post['post_id']);
 
 		$post = $this->get_post($second_post['post_id']);
 		$this->assertSame(ITEM_DELETED, (int) $post['post_visibility']);
@@ -477,7 +477,7 @@ class posts_merging_test extends \phpbb_functional_test_case
 
 		$this->assertNotEmpty($this->get_merging_row($second_post['post_id']));
 
-		$this->delete_post($second_post['post_id'], true);
+		$this->delete_post_via_form($second_post['post_id'], true);
 
 		$this->assertEmpty($this->get_post($second_post['post_id']));
 		$this->assertEmpty($this->get_merging_row($second_post['post_id']));
