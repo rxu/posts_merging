@@ -347,6 +347,8 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$explain = $crawler->filter('#merge-separator-explain')->text();
 		$this->assertStringContainsString('{TIME}', $explain);
 		$this->assertStringContainsString('{L_...}', $explain);
+		$this->assertCount(1, $crawler->filter('#postsmerging_color_toggle'));
+		$this->assertCount(1, $crawler->filter('#postsmerging_color_popover[hidden]'));
 		$this->assertCount(1, $crawler->filter('#postsmerging_color_palette'));
 		$this->assertCount(1, $crawler->filter('input[type="color"]'));
 		$this->assertCount(1, $crawler->filter('script[src*="acp_posts_merging_separator.js"]'));

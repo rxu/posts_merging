@@ -15,6 +15,26 @@
 		background-color: #DCEBFE;
 	}
 
+	#merge-separator-custom .postsmerging-color-control {
+		position: relative;
+		display: inline-block;
+		vertical-align: middle;
+		margin-right: 5px;
+	}
+
+	#merge-separator-custom .postsmerging-color-popover {
+		position: absolute;
+		bottom: 100%;
+		left: 0;
+		z-index: 100;
+		margin-bottom: 4px;
+		padding: 8px;
+		background-color: #FFFFFF;
+		border: 1px solid #CCCCCC;
+		border-radius: 3px;
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+	}
+
 	#merge-separator-custom .postsmerging-color-palette {
 		display: grid;
 		grid-template-columns: repeat(10, 22px);
@@ -39,7 +59,7 @@
 	}
 
 	#merge-separator-custom .postsmerging-color-custom {
-		margin: 0 0 10px;
+		margin: 0;
 	}
 
 	#merge-separator-custom .postsmerging-color-custom label {
@@ -140,12 +160,16 @@
 
 		{% INCLUDE 'acp_posting_buttons.html' %}
 
-		<p><strong>{{ lang('FONT_COLOR') }}{{ lang('COLON') }}</strong></p>
-		<div id="postsmerging_color_palette" class="postsmerging-color-palette" role="group" aria-label="{{ lang('FONT_COLOR') }}"></div>
-		<p class="postsmerging-color-custom">
-			<label for="postsmerging_color_custom">{{ lang('MERGE_SEPARATOR_COLOR_CUSTOM') }}{{ lang('COLON') }}</label>
-			<input type="color" id="postsmerging_color_custom" value="#16a34a" />
-		</p>
+		<span id="postsmerging_color_control" class="postsmerging-color-control">
+			<input type="button" class="button2" id="postsmerging_color_toggle" value="{{ lang('FONT_COLOR') }}" aria-expanded="false" aria-controls="postsmerging_color_popover" />
+			<div id="postsmerging_color_popover" class="postsmerging-color-popover" hidden>
+				<div id="postsmerging_color_palette" class="postsmerging-color-palette" role="group" aria-label="{{ lang('FONT_COLOR') }}"></div>
+				<p class="postsmerging-color-custom">
+					<label for="postsmerging_color_custom">{{ lang('MERGE_SEPARATOR_COLOR_CUSTOM') }}{{ lang('COLON') }}</label>
+					<input type="color" id="postsmerging_color_custom" value="#16a34a" />
+				</p>
+			</div>
+		</span>
 
 		<textarea id="postsmerging_separator_text" name="postsmerging_separator_text" rows="10" cols="60" style="width: 95%;" aria-label="{{ lang('MERGE_SEPARATOR_CUSTOM') }}" onselect="storeCaret(this);" onclick="storeCaret(this);" onkeyup="storeCaret(this);" onfocus="initInsertions();" data-bbcode="true">{{ SEPARATOR_TEXT|e }}</textarea>
 

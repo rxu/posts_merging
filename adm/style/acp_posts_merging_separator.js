@@ -18,11 +18,23 @@
 		['ffffff', 'd1d5db', '6b7280', '374151', '111827']
 	];
 
+	var toggle = document.getElementById('postsmerging_color_toggle');
+	var popover = document.getElementById('postsmerging_color_popover');
 	var container = document.getElementById('postsmerging_color_palette');
 	var customInput = document.getElementById('postsmerging_color_custom');
+	var control = document.getElementById('postsmerging_color_control');
+	var formatButtons = document.getElementById('format-buttons');
+
+	formatButtons.insertBefore(control, formatButtons.querySelector('select[name="addbbcode20"]'));
+
+	function setOpen(open) {
+		popover.hidden = !open;
+		toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+	}
 
 	function insertColor(color) {
 		bbfontstyle('[color=#' + color + ']', '[/color]');
+		setOpen(false);
 	}
 
 	function createSwatch(color) {
@@ -52,5 +64,22 @@
 
 	customInput.addEventListener('change', function() {
 		insertColor(customInput.value.replace('#', '').toLowerCase());
+	});
+
+	toggle.addEventListener('click', function() {
+		setOpen(popover.hidden);
+	});
+
+	document.addEventListener('click', function(event) {
+		if (!popover.hidden && event.target !== toggle && !popover.contains(event.target)) {
+			setOpen(false);
+		}
+	});
+
+	document.addEventListener('keydown', function(event) {
+		if (event.key === 'Escape' && !popover.hidden) {
+			setOpen(false);
+			toggle.focus();
+		}
 	});
 })();
