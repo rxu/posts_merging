@@ -57,7 +57,10 @@ The 3.x migration performs the following:
 * adds the new permissions (`u_posts_merging`, `u_posts_merging_ignore`) and
   copies role, group and user ACL assignments from the old permissions
   (`u_postsmerging`, `u_postsmerging_ignore`);
-* copies `posts.post_created` values into `postsmerging` in small batches.
+* copies `posts.post_created` values into `postsmerging` in small batches;
+* records the topic and forum of every merged post, so the stored dates are
+  cleaned up when posts or forums are moved or deleted, and removes entries
+  whose posts no longer exist.
 
 The migration intentionally does **not**:
 
@@ -149,15 +152,22 @@ excluded topics, separator and permissions again.
 
 ### 4. Import the original creation times (optional)
 
-If you exported them in step 1:
+If you exported them in step 1, import them together with the topic and forum
+of each post. Posts merging 3.x uses `topic_id` and `forum_id` to keep the
+stored dates in sync and to remove them when posts or forums are deleted, so a
+plain `post_id`/`post_created` insert leaves entries that 3.x cannot clean up.
 
 ```sql
-INSERT INTO phpbb_postsmerging (post_id, post_created)
-SELECT post_id, post_created
-FROM phpbb_postsmerging_legacy;
+INSERT INTO phpbb_postsmerging (post_id, post_created, topic_id, forum_id)
+SELECT pm.post_id, pm.post_created, p.topic_id, p.forum_id
+FROM phpbb_postsmerging_legacy pm
+INNER JOIN phpbb_posts p ON p.post_id = pm.post_id;
 
 DROP TABLE phpbb_postsmerging_legacy;
 ```
+
+The inner join skips legacy entries for posts that were deleted after the
+export. Replace the `phpbb_` prefix if your board uses another one.
 
 Clear the board cache afterwards.
 
