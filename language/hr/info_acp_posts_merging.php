@@ -63,5 +63,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=>'Izuzeti forumi',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'Značajka spajanja postova <strong>bit će onemogućena u odabranim forumima</strong>. Ne odaberite nijedan forum da biste koristili spajanje postova u svim forumima.<br />Odaberite/poništite odabir više foruma držeći <samp>CTRL</samp> i klikćući.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'Popis izuzetih foruma nije valjan.',
-	'MERGE_NO_FORUMS_TOO_LONG'	=> 'Popis isključenih foruma je predugačak. Odaberite manje foruma.',
 ]);

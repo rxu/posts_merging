@@ -22,7 +22,6 @@ services:
     rxu.postsmerging.helper:
         class: rxu\postsmerging\core\helper
         arguments:
-            - '@config'
             - '@config_text'
             - '@dbal.conn'
             - '@auth'

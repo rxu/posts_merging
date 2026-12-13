@@ -62,5 +62,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Excluded forums',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'Posts merging feature <strong>will be disabled in selected forums</strong>. Select no forum to use posts merging functionality in all forums.<br />Select/Deselect multiple forums by holding <samp>CTRL</samp> and clicking.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'The list of excluded forums is invalid.',
-	'MERGE_NO_FORUMS_TOO_LONG'	=> 'The list of excluded forums is too long. Select fewer forums.',
 ]);

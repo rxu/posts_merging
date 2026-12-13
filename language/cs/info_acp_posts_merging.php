@@ -62,5 +62,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Vyloučená fóra',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'Slučování příspěvků <strong>bude ve vybraných fórech vypnuto</strong>. Pokud nevyberete žádné fórum, bude slučování příspěvků fungovat ve všech fórech.<br />Více fór vyberete/zrušíte výběr podržením <samp>CTRL</samp> a kliknutím.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'Seznam vyloučených fór není platný.',
-	'MERGE_NO_FORUMS_TOO_LONG'	=> 'Seznam vyloučených fór je příliš dlouhý. Vyberte méně fór.',
 ]);

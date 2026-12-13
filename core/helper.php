@@ -36,7 +36,6 @@ class helper
 	/**
 	 * Constructor
 	 *
-	 * @param \phpbb\config\config              $config             Config object
 	 * @param \phpbb\config\db_text             $config_text        Config text object
 	 * @param \phpbb\db\driver\driver_interface $db                 DBAL object
 	 * @param \phpbb\auth\auth                  $auth               Auth object
@@ -45,7 +44,6 @@ class helper
 	 * @param string                            $postsmerging_table tables.postsmerging
 	 */
 	public function __construct(
-		\phpbb\config\config $config,
 		\phpbb\config\db_text $config_text,
 		\phpbb\db\driver\driver_interface $db,
 		\phpbb\auth\auth $auth,
@@ -59,7 +57,7 @@ class helper
 		$this->phpbb_root_path = $phpbb_root_path;
 		$this->php_ext = $php_ext;
 		$this->postsmerging_table = $postsmerging_table;
-		$this->excluded_forums = array_filter(array_map('intval', explode(',', (string) $config['postsmerging_excluded_forums'])));
+		$this->excluded_forums = array_filter(array_map('intval', explode(',', (string) $config_text->get('postsmerging_excluded_forums'))));
 		$this->excluded_topics = array_filter(array_map('intval', explode(',', (string) $config_text->get('postsmerging_excluded_topics'))));
 	}
 
@@ -235,14 +233,18 @@ class helper
 	 *
 	 * @param int	$post_id		The post ID
 	 * @param int	$post_created	Original post creation time
+	 * @param int	$topic_id		The post topic ID
+	 * @param int	$forum_id		The post forum ID
 	 *
 	 * @return void
 	 */
-	public function store_original_post_time($post_id, $post_created)
+	public function store_original_post_time($post_id, $post_created, $topic_id, $forum_id)
 	{
 		$sql = 'INSERT INTO ' . $this->postsmerging_table . ' ' . $this->db->sql_build_array('INSERT', [
 			'post_id'		=> (int) $post_id,
 			'post_created'	=> (int) $post_created,
+			'topic_id'		=> (int) $topic_id,
+			'forum_id'		=> (int) $forum_id,
 		]);
 		$this->db->sql_query($sql);
 	}

@@ -40,13 +40,14 @@ class helper_test extends \phpbb_test_case
 
 		$config_text = $this->createMock(\phpbb\config\db_text::class);
 		$config_text->method('get')
-			->with('postsmerging_excluded_topics')
-			->willReturn((string) $config['postsmerging_excluded_topics']);
+			->willReturnCallback(function ($name) use ($config) {
+				return (string) $config[$name];
+			});
 
 		$db = $db ?: $this->createMock(\phpbb\db\driver\driver_interface::class);
 		$auth = $auth ?: $this->createMock(\phpbb\auth\auth::class);
 
-		return new \rxu\postsmerging\core\helper(new \phpbb\config\config($config), $config_text, $db, $auth, $phpbb_root_path, $phpEx, 'phpbb_postsmerging');
+		return new \rxu\postsmerging\core\helper($config_text, $db, $auth, $phpbb_root_path, $phpEx, 'phpbb_postsmerging');
 	}
 
 	public function excluded_from_merge_data()
@@ -160,13 +161,15 @@ class helper_test extends \phpbb_test_case
 			->with('INSERT', [
 				'post_id'		=> 7,
 				'post_created'	=> 1234567890,
+				'topic_id'		=> 3,
+				'forum_id'		=> 2,
 			])
-			->willReturn('post_id = 7, post_created = 1234567890');
+			->willReturn('post_id = 7, post_created = 1234567890, topic_id = 3, forum_id = 2');
 		$db->expects($this->once())
 			->method('sql_query')
 			->with($this->stringContains('INSERT INTO phpbb_postsmerging'));
 
-		$this->get_helper([], $db)->store_original_post_time(7, 1234567890);
+		$this->get_helper([], $db)->store_original_post_time(7, 1234567890, 3, 2);
 	}
 
 	public function test_delete_merged_post_times()

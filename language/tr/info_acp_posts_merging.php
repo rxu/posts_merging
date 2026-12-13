@@ -62,5 +62,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Hariç tutulan forumlar',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'Gönderi birleştirme özelliği <strong>seçilen forumlarda devre dışı bırakılacak</strong>. Tüm forumlarda gönderi birleştirmeyi kullanmak için hiçbir forum seçmeyin.<br />Birden fazla forumu seçmek/seçimi kaldırmak için <samp>CTRL</samp> tuşunu basılı tutup tıklayın.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'Hariç tutulan forumlar listesi geçersiz.',
-	'MERGE_NO_FORUMS_TOO_LONG'	=> 'Hariç tutulan forumlar listesi çok uzun. Daha az forum seçin.',
 ]);

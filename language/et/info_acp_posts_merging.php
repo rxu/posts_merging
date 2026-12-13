@@ -62,5 +62,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Välistatud foorumid',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'Postituste ühendamise funktsioon <strong>lülitatakse valitud foorumites välja</strong>. Kui te ei vali ühtegi foorumit, kasutatakse postituste ühendamist kõigis foorumites.<br />Mitme foorumi valimiseks/tühistamiseks hoidke all <samp>CTRL</samp> ja klõpsake.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'Välistatud foorumite nimekiri on sobimatu.',
-	'MERGE_NO_FORUMS_TOO_LONG'	=> 'Välistatud foorumite nimekiri on liiga pikk. Valige vähem foorumeid.',
 ]);

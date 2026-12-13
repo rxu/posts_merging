@@ -12,9 +12,6 @@ namespace rxu\postsmerging\acp;
 
 class posts_merging_module
 {
-	/** @var int Maximum length of the phpbb_config.config_value column. */
-	const CONFIG_VALUE_MAX_LENGTH = 255;
-
 	public $u_action;
 	public $new_config = [];
 
@@ -93,12 +90,13 @@ class posts_merging_module
 			'vars'	=> [
 				'legend1'	=> 'GENERAL_OPTIONS',
 					'postsmerging_interval'			=> ['lang' => 'MERGE_INTERVAL', 'validate' => 'int:0', 'type' => 'number:0:9999', 'explain' => true, 'append' => ' ' . $language->lang('HOURS')],
-					'postsmerging_excluded_forums'	=> ['lang' => 'MERGE_NO_FORUMS', 'validate' => 'string', 'type' => 'custom', 'explain' => true],
+					'postsmerging_excluded_forums'	=> ['lang' => 'MERGE_NO_FORUMS', 'type' => 'custom', 'explain' => true],
 					'postsmerging_excluded_topics'	=> ['lang' => 'MERGE_NO_TOPICS', 'type' => 'custom', 'explain' => true],
 			],
 		];
 
 		$this->new_config = $config;
+		$this->new_config['postsmerging_excluded_forums'] = (string) $config_text->get('postsmerging_excluded_forums');
 		$this->new_config['postsmerging_excluded_topics'] = (string) $config_text->get('postsmerging_excluded_topics');
 		$cfg_array = $request->is_set('config') ? $request->variable('config', ['' => ''], true) : $this->new_config;
 		$error = [];
@@ -113,18 +111,12 @@ class posts_merging_module
 			}
 			else
 			{
-				$forums_value = $this->format_id_list(
-					$this->merge_preserved_forums($excluded_forums, $config)
+				$cfg_array['postsmerging_excluded_forums'] = $this->format_id_list(
+					$this->merge_preserved_forums(
+						$excluded_forums,
+						(string) $config_text->get('postsmerging_excluded_forums')
+					)
 				);
-
-				if ($this->is_forums_list_too_long($forums_value))
-				{
-					$error[] = $language->lang('MERGE_NO_FORUMS_TOO_LONG');
-				}
-				else
-				{
-					$cfg_array['postsmerging_excluded_forums'] = $forums_value;
-				}
 			}
 
 			$excluded_topics = $this->parse_id_array(isset($cfg_array['postsmerging_excluded_topics']) ? $cfg_array['postsmerging_excluded_topics'] : '');
@@ -175,7 +167,7 @@ class posts_merging_module
 
 			if ($submit)
 			{
-				if ($config_name === 'postsmerging_excluded_topics')
+				if (in_array($config_name, ['postsmerging_excluded_forums', 'postsmerging_excluded_topics'], true))
 				{
 					$config_text->set($config_name, $config_value);
 				}
@@ -730,12 +722,12 @@ class posts_merging_module
 	/**
 	 * Keep exclusions for forums the current admin cannot read.
 	 *
-	 * @param array                 $posted_ids IDs posted by the current admin
-	 * @param \phpbb\config\config  $config     Config object
+	 * @param array  $posted_ids IDs posted by the current admin
+	 * @param string $old_value  Previously stored config value
 	 *
 	 * @return array
 	 */
-	protected function merge_preserved_forums(array $posted_ids, $config)
+	protected function merge_preserved_forums(array $posted_ids, $old_value)
 	{
 		if ($this->is_founder)
 		{
@@ -743,7 +735,7 @@ class posts_merging_module
 		}
 
 		$posted_ids = array_filter($posted_ids, [$this, 'is_forum_readable']);
-		$old_ids = $this->get_legacy_id_array((string) $config['postsmerging_excluded_forums']);
+		$old_ids = $this->get_legacy_id_array($old_value);
 		$preserved = [];
 
 		foreach ($old_ids as $forum_id)
@@ -948,20 +940,6 @@ class posts_merging_module
 		}
 
 		return $ids;
-	}
-
-	/**
-	 * Check whether the formatted excluded forums list fits the config column.
-	 *
-	 * The list is stored in phpbb_config.config_value, which is varchar(255).
-	 *
-	 * @param string $value Comma-separated ID list
-	 *
-	 * @return bool
-	 */
-	protected function is_forums_list_too_long($value)
-	{
-		return strlen((string) $value) > self::CONFIG_VALUE_MAX_LENGTH;
 	}
 
 	/**

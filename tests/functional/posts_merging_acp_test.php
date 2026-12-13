@@ -31,7 +31,7 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 	{
 		$db = self::get_db();
 		$db->sql_query('UPDATE ' . CONFIG_TABLE . " SET config_value = '3' WHERE config_name = 'postsmerging_interval'");
-		$db->sql_query('UPDATE ' . CONFIG_TABLE . " SET config_value = '' WHERE config_name = 'postsmerging_excluded_forums'");
+		$db->sql_query('UPDATE ' . CONFIG_TEXT_TABLE . " SET config_value = '' WHERE config_name = 'postsmerging_excluded_forums'");
 		$db->sql_query('UPDATE ' . CONFIG_TEXT_TABLE . " SET config_value = '' WHERE config_name = 'postsmerging_excluded_topics'");
 		$db->sql_query('UPDATE ' . CONFIG_TEXT_TABLE . " SET config_value = '{}' WHERE config_name = 'postsmerging_separators'");
 		$this->purge_cache();
@@ -477,16 +477,14 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
 
 		$db = self::get_db();
-		$sql = 'SELECT config_name, config_value
+		$sql = 'SELECT config_value
 			FROM ' . CONFIG_TABLE . "
-			WHERE config_name IN ('postsmerging_interval', 'postsmerging_excluded_forums')";
-		$result = $db->sql_query($sql);
-		$config = $db->sql_fetchrowset($result);
+			WHERE config_name = 'postsmerging_interval'";
+		$result = $db->sql_query_limit($sql, 1);
+		$this->assertSame('5', (string) $db->sql_fetchfield('config_value'));
 		$db->sql_freeresult($result);
 
-		$config = array_column($config, 'config_value', 'config_name');
-		$this->assertSame('5', $config['postsmerging_interval']);
-		$this->assertSame('2', $config['postsmerging_excluded_forums']);
+		$this->assertSame('2', $this->get_config_text_value('postsmerging_excluded_forums'));
 		$this->assertSame('10,11', $this->get_config_text_value('postsmerging_excluded_topics'));
 	}
 
@@ -509,6 +507,11 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$crawler = self::submit($form);
 
 		$this->assertContainsLang('MERGE_NO_TOPICS_INVALID', $crawler->filter('div[class="errorbox"]')->text());
+
+		// The admin's forum selection must survive the error.
+		$option = $crawler->filter('#postsmerging_excluded_forums option[value="2"]');
+		$this->assertCount(1, $option);
+		$this->assertSame('selected', $option->attr('selected'));
 
 		$this->assertSame($config_value, $this->get_config_text_value('postsmerging_excluded_topics'));
 	}

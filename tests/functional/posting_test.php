@@ -38,7 +38,7 @@ class posts_merging_test extends \phpbb_functional_test_case
 	protected function reset_extension_config()
 	{
 		$this->set_extension_config('postsmerging_interval', '3', false);
-		$this->set_extension_config('postsmerging_excluded_forums', '', false);
+		$this->set_extension_config_text('postsmerging_excluded_forums', '', false);
 		$this->set_extension_config_text('postsmerging_excluded_topics', '', false);
 		$this->set_extension_config_text('postsmerging_separators', '{}', false);
 		$this->purge_cache();
@@ -188,6 +188,8 @@ class posts_merging_test extends \phpbb_functional_test_case
 		$merging_row = $this->get_merging_row($topic['post_id']);
 		$this->assertNotEmpty($merging_row);
 		$this->assertSame((int) $original_post['post_time'], (int) $merging_row['post_created']);
+		$this->assertSame((int) $topic['topic_id'], (int) $merging_row['topic_id']);
+		$this->assertSame(2, (int) $merging_row['forum_id']);
 
 		// Editing through submit_post() must refresh the topic and forum data.
 		$topic_row = $this->get_topic($topic['topic_id']);
@@ -346,7 +348,7 @@ class posts_merging_test extends \phpbb_functional_test_case
 
 	public function test_excluded_forum()
 	{
-		$this->set_extension_config('postsmerging_excluded_forums', '2');
+		$this->set_extension_config_text('postsmerging_excluded_forums', '2');
 
 		$topic = $this->create_topic(2, 'Test excluded forum', 'This is the first post.');
 		$this->reply_to_topic($topic['topic_id'], 'This reply must not be merged.');

@@ -123,11 +123,15 @@ class listener implements EventSubscriberInterface
 	public static function getSubscribedEvents()
 	{
 		return [
+			'core.acp_manage_forums_move_content_sql_before'	=> 'add_postsmerging_table',
 			'core.delete_post_after'					=> 'delete_merged_post_data',
 			'core.delete_posts_after'					=> 'delete_merged_post_data',
+			'core.delete_forum_content_before_query'	=> 'add_postsmerging_table',
 			'core.display_forums_modify_sql'			=> 'modify_sql',
 			'core.display_forums_modify_template_vars'	=> 'modify_topic_last_post_time',
 			'core.modify_submit_post_data'				=> ['posts_merging', -5],
+			'core.move_posts_after'						=> 'sync_moved_posts',
+			'core.move_topics_before_query'				=> 'add_postsmerging_table',
 			'core.permissions'							=> 'add_permission',
 			'core.posting_modify_template_vars'			=> 'get_posts_merging_option',
 			'core.submit_post_end'						=> 'submit_merge_end',
@@ -308,6 +312,8 @@ class listener implements EventSubscriberInterface
 				'current_time'			=> $current_time,
 				'subject'				=> $merge_post_data['post_subject'],
 				'poster_id'				=> (int) $merge_post_data['poster_id'],
+				'topic_id'				=> (int) $merge_post_data['topic_id'],
+				'forum_id'				=> (int) $merge_post_data['forum_id'],
 				'original_mode'			=> $mode,
 				'original_subject'		=> $subject,
 				'original_topic_type'	=> $topic_type,
@@ -378,7 +384,12 @@ class listener implements EventSubscriberInterface
 
 		if (!$this->merge_data['has_original_time'])
 		{
-			$this->helper->store_original_post_time($post_id, (int) $this->merge_data['original_post_time']);
+			$this->helper->store_original_post_time(
+				$post_id,
+				(int) $this->merge_data['original_post_time'],
+				(int) $this->merge_data['topic_id'],
+				(int) $this->merge_data['forum_id']
+			);
 		}
 
 		$event['sql_data'] = $sql_data;
@@ -511,6 +522,41 @@ class listener implements EventSubscriberInterface
 
 		$post_ids = isset($event['post_ids']) ? (array) $event['post_ids'] : [(int) $event['post_id']];
 		$this->helper->delete_merged_post_times($post_ids);
+	}
+
+	/**
+	 * Add the extension table to the core list of tables to update.
+	 *
+	 * Used when forum content is moved or deleted, and when topics are moved.
+	 *
+	 * @param \phpbb\event\data	$event	Event object
+	 */
+	public function add_postsmerging_table($event)
+	{
+		$table_ary = $event['table_ary'];
+		$table_ary[] = $this->postsmerging_table;
+		$event['table_ary'] = $table_ary;
+	}
+
+	/**
+	 * Update the stored topic and forum IDs after posts are moved.
+	 *
+	 * @param \phpbb\event\data	$event	Event object
+	 */
+	public function sync_moved_posts($event)
+	{
+		$post_ids = array_filter(array_map('intval', (array) $event['post_ids']));
+
+		if (!count($post_ids))
+		{
+			return;
+		}
+
+		$sql = 'UPDATE ' . $this->postsmerging_table . '
+			SET forum_id = ' . (int) $event['forum_row']['forum_id'] . ',
+				topic_id = ' . (int) $event['topic_id'] . '
+			WHERE ' . $this->db->sql_in_set('post_id', $post_ids);
+		$this->db->sql_query($sql);
 	}
 
 	/**

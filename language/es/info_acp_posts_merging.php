@@ -62,5 +62,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Foros excluidos',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'La función de fusión de mensajes <strong>se desactivará en los foros seleccionados</strong>. No seleccione ningún foro para usar la fusión de mensajes en todos los foros.<br />Seleccione/Deseleccione varios foros manteniendo pulsada la tecla <samp>CTRL</samp> y haciendo clic.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'La lista de foros excluidos no es válida.',
-	'MERGE_NO_FORUMS_TOO_LONG'	=> 'La lista de foros excluidos es demasiado larga. Selecciona menos foros.',
 ]);

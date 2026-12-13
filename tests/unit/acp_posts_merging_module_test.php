@@ -23,14 +23,9 @@ class acp_posts_merging_module_test extends \phpbb_test_case
 	protected function get_module($is_founder, array $readable_forum_ids = [])
 	{
 		$module = new class extends \rxu\postsmerging\acp\posts_merging_module {
-			public function merge_forums(array $posted_ids, $config)
+			public function merge_forums(array $posted_ids, $old_value)
 			{
-				return $this->merge_preserved_forums($posted_ids, $config);
-			}
-
-			public function forums_list_too_long($value)
-			{
-				return $this->is_forums_list_too_long($value);
+				return $this->merge_preserved_forums($posted_ids, $old_value);
 			}
 		};
 
@@ -42,44 +37,24 @@ class acp_posts_merging_module_test extends \phpbb_test_case
 
 	public function test_founder_keeps_all_posted_forums()
 	{
-		$config = new \phpbb\config\config([
-			'postsmerging_excluded_forums'	=> '2,3',
-		]);
-
 		$module = $this->get_module(true);
 
-		$this->assertSame([2, 5], $module->merge_forums([2, 5], $config));
+		$this->assertSame([2, 5], $module->merge_forums([2, 5], '2,3'));
 	}
 
 	public function test_non_founder_drops_unreadable_posted_forums()
 	{
-		$config = new \phpbb\config\config([
-			'postsmerging_excluded_forums'	=> '2,3',
-		]);
-
 		$module = $this->get_module(false, [2, 4]);
 
 		// Forum 5 is posted but not readable, forum 3 was stored earlier
 		// and is not readable either, so it must be preserved.
-		$this->assertSame([2, 3], array_values($module->merge_forums([2, 5], $config)));
+		$this->assertSame([2, 3], array_values($module->merge_forums([2, 5], '2,3')));
 	}
 
 	public function test_non_founder_keeps_only_preserved_forums()
 	{
-		$config = new \phpbb\config\config([
-			'postsmerging_excluded_forums'	=> '3',
-		]);
-
 		$module = $this->get_module(false, [2, 4]);
 
-		$this->assertSame([3], array_values($module->merge_forums([5], $config)));
-	}
-
-	public function test_forums_list_length()
-	{
-		$module = $this->get_module(true);
-
-		$this->assertFalse($module->forums_list_too_long(str_repeat('1', 255)));
-		$this->assertTrue($module->forums_list_too_long(str_repeat('1', 256)));
+		$this->assertSame([3], array_values($module->merge_forums([5], '3')));
 	}
 }

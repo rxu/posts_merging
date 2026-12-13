@@ -115,6 +115,10 @@ class listener_test extends \phpbb_test_case
 		$this->assertSame('add_permission', $events['core.permissions']);
 		$this->assertSame('delete_merged_post_data', $events['core.delete_post_after']);
 		$this->assertSame('delete_merged_post_data', $events['core.delete_posts_after']);
+		$this->assertSame('add_postsmerging_table', $events['core.delete_forum_content_before_query']);
+		$this->assertSame('add_postsmerging_table', $events['core.move_topics_before_query']);
+		$this->assertSame('add_postsmerging_table', $events['core.acp_manage_forums_move_content_sql_before']);
+		$this->assertSame('sync_moved_posts', $events['core.move_posts_after']);
 	}
 
 	public function test_add_permission()
@@ -435,6 +439,8 @@ class listener_test extends \phpbb_test_case
 			'current_time'		=> 2000,
 			'subject'			=> 'Topic title',
 			'poster_id'			=> 2,
+			'topic_id'			=> 3,
+			'forum_id'			=> 2,
 		];
 	}
 
@@ -487,7 +493,7 @@ class listener_test extends \phpbb_test_case
 
 		$this->helper->expects($this->once())
 			->method('store_original_post_time')
-			->with(10, 1000);
+			->with(10, 1000, 3, 2);
 
 		$this->listener->modify_merge_sql_data($event);
 
@@ -555,5 +561,52 @@ class listener_test extends \phpbb_test_case
 			->with([10, 11]);
 
 		$this->listener->delete_merged_post_data($event);
+	}
+
+	public function test_add_postsmerging_table()
+	{
+		$event = new \phpbb\event\data([
+			'table_ary'	=> ['phpbb_posts', 'phpbb_topics'],
+		]);
+
+		$this->listener->add_postsmerging_table($event);
+
+		$this->assertSame(['phpbb_posts', 'phpbb_topics', 'phpbb_postsmerging'], $event['table_ary']);
+	}
+
+	public function test_sync_moved_posts()
+	{
+		$event = new \phpbb\event\data([
+			'post_ids'	=> [10, 11],
+			'topic_id'	=> 5,
+			'forum_row'	=> ['forum_id' => 7],
+		]);
+
+		$this->db->expects($this->once())
+			->method('sql_in_set')
+			->with('post_id', [10, 11])
+			->willReturn('post_id IN (10, 11)');
+		$this->db->expects($this->once())
+			->method('sql_query')
+			->with($this->logicalAnd(
+				$this->stringContains('UPDATE phpbb_postsmerging'),
+				$this->stringContains('SET forum_id = 7'),
+				$this->stringContains('topic_id = 5'),
+				$this->stringContains('post_id IN (10, 11)')
+			));
+
+		$this->listener->sync_moved_posts($event);
+	}
+
+	public function test_sync_moved_posts_skips_empty_list()
+	{
+		$event = new \phpbb\event\data([
+			'post_ids'	=> [],
+		]);
+
+		$this->db->expects($this->never())
+			->method('sql_query');
+
+		$this->listener->sync_moved_posts($event);
 	}
 }

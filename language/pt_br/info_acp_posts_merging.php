@@ -64,5 +64,4 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Deletar estes fóruns',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'O recurso de mesclagem de postagens <strong>será desativado nos fóruns selecionados</strong>. Não selecione nenhum fórum para usar a mesclagem em todos os fóruns.<br />Selecione/desmarque vários fóruns mantendo <samp>CTRL</samp> pressionado e clicando.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'A lista de fóruns excluídos é inválida.',
-	'MERGE_NO_FORUMS_TOO_LONG'	=> 'A lista de fóruns excluídos é muito longa. Selecione menos fóruns.',
 ]);
