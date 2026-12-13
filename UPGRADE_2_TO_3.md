@@ -16,6 +16,16 @@ There are two supported upgrade paths:
   Simpler, but settings and custom permissions must be configured again, and
   original creation times are lost unless they are exported manually.
 
+> **Windows, macOS and other case-insensitive filesystems:** use **Path B**.
+> There `ext/rxu/PostsMerging` and `ext/rxu/postsmerging` are the same
+> directory, so uploading 3.x replaces the 2.x files. The 2.x purge in Path A
+> can then no longer run, and the old settings, permissions, module and
+> `posts.post_created` values remain. Path A is only supported on
+> case-sensitive filesystems such as Linux. If you need to keep the 2.x
+> settings and dates on a case-insensitive filesystem, perform the upgrade on
+> a Linux copy of the board or export the data manually as described in
+> Path B step 1.
+
 ## Before you start
 
 1. Back up the database and the `ext/rxu` directory.
@@ -23,9 +33,9 @@ There are two supported upgrade paths:
    `posts.post_created`, which can rebuild the `posts` table on some database
    servers (most notably on MySQL/MariaDB and SQLite). On large boards this can
    take a long time.
-3. If you use a case-insensitive filesystem (for example Windows), remember
-   that `ext/rxu/PostsMerging` and `ext/rxu/postsmerging` refer to the same
-   directory. Do not delete 2.x files until its purge has completed.
+3. If you use a case-insensitive filesystem (for example Windows or macOS),
+   remember that `ext/rxu/PostsMerging` and `ext/rxu/postsmerging` refer to
+   the same directory. Do not use Path A there; see the note above.
 
 ## Path A: migrate first, purge 2.x afterwards
 
