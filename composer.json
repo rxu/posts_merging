@@ -4,7 +4,7 @@
     "description": "Adds an option to merge current post with previous if the former one is by same author.",
     "homepage": "http://www.phpbbguru.net",
     "version": "3.1.3",
-    "time": "2026-12-06",
+    "time": "2026-12-13",
     "license": "GPL-2.0-only",
     "authors": [
         {
