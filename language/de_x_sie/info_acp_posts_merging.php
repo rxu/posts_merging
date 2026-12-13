@@ -62,4 +62,5 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Ausgeschlossene Foren',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'Das Zusammenfügen von Beiträgen <strong>wird in den ausgewählten Foren deaktiviert</strong>. Wählen Sie kein Forum aus, um das Zusammenfügen in allen Foren zu verwenden.<br />Mehrere Foren auswählen/abwählen: <samp>CTRL</samp> gedrückt halten und klicken.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'Die Liste der ausgeschlossenen Foren ist ungültig.',
+	'MERGE_NO_FORUMS_TOO_LONG'	=> 'Die Liste der ausgeschlossenen Foren ist zu lang. Wählen Sie weniger Foren aus.',
 ]);

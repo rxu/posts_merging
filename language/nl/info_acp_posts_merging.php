@@ -65,4 +65,5 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Forums uitsluiten',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'De functie Berichten samenvoegen <strong>wordt uitgeschakeld in de geselecteerde forums</strong>. Selecteer geen forum om Berichten samenvoegen in alle forums te gebruiken.<br />Selecteer/deselecteer meerdere forums door <samp>CTRL</samp> ingedrukt te houden en te klikken.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'De lijst met uitgesloten forums is ongeldig.',
+	'MERGE_NO_FORUMS_TOO_LONG'	=> 'De lijst met uitgesloten forums is te lang. Selecteer minder forums.',
 ]);

@@ -27,6 +27,11 @@ class acp_posts_merging_module_test extends \phpbb_test_case
 			{
 				return $this->merge_preserved_forums($posted_ids, $config);
 			}
+
+			public function forums_list_too_long($value)
+			{
+				return $this->is_forums_list_too_long($value);
+			}
 		};
 
 		$module->is_founder = $is_founder;
@@ -68,5 +73,13 @@ class acp_posts_merging_module_test extends \phpbb_test_case
 		$module = $this->get_module(false, [2, 4]);
 
 		$this->assertSame([3], array_values($module->merge_forums([5], $config)));
+	}
+
+	public function test_forums_list_length()
+	{
+		$module = $this->get_module(true);
+
+		$this->assertFalse($module->forums_list_too_long(str_repeat('1', 255)));
+		$this->assertTrue($module->forums_list_too_long(str_repeat('1', 256)));
 	}
 }

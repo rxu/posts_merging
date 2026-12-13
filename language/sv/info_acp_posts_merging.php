@@ -64,4 +64,5 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Uteslutna forum',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'Funktionen sammanslagning av inlägg <strong>inaktiveras i valda forum</strong>. Välj inget forum för att använda sammanslagning av inlägg i alla forum.<br />Markera/avmarkera flera forum genom att hålla <samp>CTRL</samp> och klicka.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'Listan med uteslutna forum är ogiltig.',
+	'MERGE_NO_FORUMS_TOO_LONG'	=> 'Listan över uteslutna forum är för lång. Välj färre forum.',
 ]);

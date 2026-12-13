@@ -12,6 +12,9 @@ namespace rxu\postsmerging\acp;
 
 class posts_merging_module
 {
+	/** @var int Maximum length of the phpbb_config.config_value column. */
+	const CONFIG_VALUE_MAX_LENGTH = 255;
+
 	public $u_action;
 	public $new_config = [];
 
@@ -110,9 +113,18 @@ class posts_merging_module
 			}
 			else
 			{
-				$cfg_array['postsmerging_excluded_forums'] = $this->format_id_list(
+				$forums_value = $this->format_id_list(
 					$this->merge_preserved_forums($excluded_forums, $config)
 				);
+
+				if ($this->is_forums_list_too_long($forums_value))
+				{
+					$error[] = $language->lang('MERGE_NO_FORUMS_TOO_LONG');
+				}
+				else
+				{
+					$cfg_array['postsmerging_excluded_forums'] = $forums_value;
+				}
 			}
 
 			$excluded_topics = $this->parse_id_array(isset($cfg_array['postsmerging_excluded_topics']) ? $cfg_array['postsmerging_excluded_topics'] : '');
@@ -936,6 +948,20 @@ class posts_merging_module
 		}
 
 		return $ids;
+	}
+
+	/**
+	 * Check whether the formatted excluded forums list fits the config column.
+	 *
+	 * The list is stored in phpbb_config.config_value, which is varchar(255).
+	 *
+	 * @param string $value Comma-separated ID list
+	 *
+	 * @return bool
+	 */
+	protected function is_forums_list_too_long($value)
+	{
+		return strlen((string) $value) > self::CONFIG_VALUE_MAX_LENGTH;
 	}
 
 	/**

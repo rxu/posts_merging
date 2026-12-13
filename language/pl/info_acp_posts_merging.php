@@ -64,4 +64,5 @@ $lang = array_merge($lang, [
 	'MERGE_NO_FORUMS'				=> 'Wykluczone działy',
 	'MERGE_NO_FORUMS_EXPLAIN'		=> 'Funkcja łączenia postów <strong>zostanie wyłączona w wybranych działach</strong>. Nie wybieraj żadnego działu, aby korzystać z łączenia postów we wszystkich działach.<br />Aby zaznaczyć/odznaczyć wiele działów, przytrzymaj <samp>CTRL</samp> i kliknij.',
 	'MERGE_NO_FORUMS_INVALID'		=> 'Lista wykluczonych działów jest nieprawidłowa.',
+	'MERGE_NO_FORUMS_TOO_LONG'	=> 'Lista wykluczonych forów jest zbyt długa. Wybierz mniej forów.',
 ]);
