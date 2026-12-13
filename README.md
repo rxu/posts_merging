@@ -29,6 +29,11 @@ The following placeholders are supported in the separator template:
 Changes apply only to posts merged after saving. Already merged posts are not
 modified.
 
+## Changelog
+
+See [CHANGELOG 3.x.md](<CHANGELOG 3.x.md>) for the user-visible changes in the
+3.x series.
+
 ## License
 
 [GPLv2](license.txt)
