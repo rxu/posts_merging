@@ -643,12 +643,11 @@ class posts_merging_module
 		foreach ($forum_list as $forum_id => $forum_row)
 		{
 			$forum_name = htmlspecialchars_decode((string) $forum_row['forum_name'], ENT_COMPAT);
-			$forum_name_display = $this->escape($forum_name, ENT_COMPAT);
 
 			$template->assign_block_vars('forums', [
 				'FORUM_ID'		=> (int) $forum_id,
-				'FORUM_NAME'	=> truncate_string($forum_name_display, 45, 255, false, '…'),
-				'FORUM_TITLE'	=> $this->escape($forum_name),
+				'FORUM_NAME'	=> truncate_string(utf8_htmlspecialchars($forum_name), 45, 255, false, '…'),
+				'FORUM_TITLE'	=> $forum_name,
 				'PADDING'		=> $forum_row['padding'],
 				'S_SELECTED'	=> in_array((int) $forum_id, $selected_ids, true),
 				'S_DISABLED'	=> (bool) $forum_row['disabled'],
@@ -702,8 +701,8 @@ class posts_merging_module
 
 			$template->assign_block_vars('topics', [
 				'TOPIC_ID'		=> (int) $topic_id,
-				'TOPIC_TITLE'	=> $this->escape($title),
-				'FORUM_NAME'	=> $this->escape($forum_name),
+				'TOPIC_TITLE'	=> $title,
+				'FORUM_NAME'	=> $forum_name,
 				'S_MISSING'		=> !$is_approved,
 			]);
 		}
@@ -711,7 +710,7 @@ class posts_merging_module
 		$template->assign_vars([
 			'TOPICS_SEARCH_URL'		=> $this->u_action . '&amp;action=topic_search',
 			'TOPICS_FIELD_NAME'		=> $key,
-			'TOPICS_FIELD_VALUE'	=> $this->escape($this->format_id_list($display_ids)),
+			'TOPICS_FIELD_VALUE'	=> $this->format_id_list($display_ids),
 			'TOPICS_COUNT'			=> count($display_ids),
 			'S_TOPICS_EMPTY'		=> !count($display_ids),
 			'S_TOPICS_PRESERVED'	=> count($preserved) > 0,
@@ -977,18 +976,5 @@ class posts_merging_module
 	protected function get_db()
 	{
 		return $this->get_container()->get('dbal.conn');
-	}
-
-	/**
-	 * Escape a value for HTML output.
-	 *
-	 * @param string $value Value
-	 * @param int    $flags htmlspecialchars() flags
-	 *
-	 * @return string
-	 */
-	protected function escape($value, $flags = ENT_QUOTES)
-	{
-		return htmlspecialchars((string) $value, $flags, 'UTF-8');
 	}
 }

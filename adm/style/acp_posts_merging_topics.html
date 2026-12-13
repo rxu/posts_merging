@@ -32,8 +32,8 @@
 			{% for topic in loops.topics %}
 			<div class="postsmerging-topic-row{% if topic.S_MISSING %} postsmerging-topic-missing{% endif %}" data-topic-id="{{ topic.TOPIC_ID }}">
 				<span class="postsmerging-topic-id">#{{ topic.TOPIC_ID }}</span>
-				<span class="postsmerging-topic-title">{{ topic.TOPIC_TITLE }}</span>
-				{% if topic.FORUM_NAME %}<span class="postsmerging-topic-forum" title="{{ topic.FORUM_NAME }}">{{ topic.FORUM_NAME }}</span>{% endif %}
+				<span class="postsmerging-topic-title">{{ topic.TOPIC_TITLE|e }}</span>
+				{% if topic.FORUM_NAME %}<span class="postsmerging-topic-forum" title="{{ topic.FORUM_NAME|e }}">{{ topic.FORUM_NAME|e }}</span>{% endif %}
 				<button type="button" class="postsmerging-topic-remove"
 					title="{{ lang('MERGE_NO_TOPICS_REMOVE', topic.TOPIC_ID)|e('html_attr') }}"
 					aria-label="{{ lang('MERGE_NO_TOPICS_REMOVE', topic.TOPIC_ID)|e('html_attr') }}">&times;</button>
@@ -45,7 +45,7 @@
 
 	{% if S_TOPICS_PRESERVED %}<p class="postsmerging-topics-preserved">{{ TOPICS_PRESERVED }}</p>{% endif %}
 
-	<textarea class="postsmerging-topics-textarea" id="{{ TOPICS_FIELD_NAME }}" name="config[{{ TOPICS_FIELD_NAME }}]" rows="3" cols="60">{{ TOPICS_FIELD_VALUE }}</textarea>
+	<textarea class="postsmerging-topics-textarea" id="{{ TOPICS_FIELD_NAME }}" name="config[{{ TOPICS_FIELD_NAME }}]" rows="3" cols="60">{{ TOPICS_FIELD_VALUE|e }}</textarea>
 
 	<div class="phpbb_alert" id="postsmerging_clear_confirm" role="dialog" aria-modal="true" aria-labelledby="postsmerging_clear_confirm_title">
 		<a href="#" class="alert_close" aria-label="{{ lang('CLOSE_WINDOW')|e('html_attr') }}"></a>
