@@ -169,6 +169,32 @@ class helper_test extends \phpbb_test_case
 		$this->get_helper([], $db)->store_original_post_time(7, 1234567890);
 	}
 
+	public function test_delete_merged_post_times()
+	{
+		$db = $this->createMock(\phpbb\db\driver\driver_interface::class);
+		$db->expects($this->once())
+			->method('sql_in_set')
+			->with('post_id', [7, 8])
+			->willReturn('post_id IN (7, 8)');
+		$db->expects($this->once())
+			->method('sql_query')
+			->with($this->logicalAnd(
+				$this->stringContains('DELETE FROM phpbb_postsmerging'),
+				$this->stringContains('post_id IN (7, 8)')
+			));
+
+		$this->get_helper([], $db)->delete_merged_post_times([7, 8]);
+	}
+
+	public function test_delete_merged_post_times_skips_empty_list()
+	{
+		$db = $this->createMock(\phpbb\db\driver\driver_interface::class);
+		$db->expects($this->never())
+			->method('sql_query');
+
+		$this->get_helper([], $db)->delete_merged_post_times([]);
+	}
+
 	public function test_prepare_text_for_merge()
 	{
 		$bbcode_uid = '1a2b3c4d';

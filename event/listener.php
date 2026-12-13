@@ -123,6 +123,8 @@ class listener implements EventSubscriberInterface
 	public static function getSubscribedEvents()
 	{
 		return [
+			'core.delete_post_after'					=> 'delete_merged_post_data',
+			'core.delete_posts_after'					=> 'delete_merged_post_data',
 			'core.display_forums_modify_sql'			=> 'modify_sql',
 			'core.display_forums_modify_template_vars'	=> 'modify_topic_last_post_time',
 			'core.modify_submit_post_data'				=> ['posts_merging', -5],
@@ -492,6 +494,23 @@ class listener implements EventSubscriberInterface
 		$event['url'] = $url;
 
 		$this->merge_data = [];
+	}
+
+	/**
+	 * Delete the stored original creation time for deleted posts.
+	 *
+	 * @param \phpbb\event\data	$event	Event object
+	 */
+	public function delete_merged_post_data($event)
+	{
+		// A soft-deleted post can be restored, so keep its original time.
+		if (!empty($event['is_soft']))
+		{
+			return;
+		}
+
+		$post_ids = isset($event['post_ids']) ? (array) $event['post_ids'] : [(int) $event['post_id']];
+		$this->helper->delete_merged_post_times($post_ids);
 	}
 
 	/**

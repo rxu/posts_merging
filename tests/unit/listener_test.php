@@ -113,6 +113,8 @@ class listener_test extends \phpbb_test_case
 		$this->assertSame('get_posts_merging_option', $events['core.viewtopic_modify_page_title']);
 		$this->assertSame('submit_merge_end', $events['core.submit_post_end']);
 		$this->assertSame('add_permission', $events['core.permissions']);
+		$this->assertSame('delete_merged_post_data', $events['core.delete_post_after']);
+		$this->assertSame('delete_merged_post_data', $events['core.delete_posts_after']);
 	}
 
 	public function test_add_permission()
@@ -513,5 +515,45 @@ class listener_test extends \phpbb_test_case
 			->method('add_notifications');
 
 		$this->listener->submit_merge_end($event);
+	}
+
+	public function test_delete_merged_post_data_keeps_soft_deleted_post()
+	{
+		$event = new \phpbb\event\data([
+			'post_id'	=> 10,
+			'is_soft'	=> true,
+		]);
+
+		$this->helper->expects($this->never())
+			->method('delete_merged_post_times');
+
+		$this->listener->delete_merged_post_data($event);
+	}
+
+	public function test_delete_merged_post_data_removes_hard_deleted_post()
+	{
+		$event = new \phpbb\event\data([
+			'post_id'	=> 10,
+			'is_soft'	=> false,
+		]);
+
+		$this->helper->expects($this->once())
+			->method('delete_merged_post_times')
+			->with([10]);
+
+		$this->listener->delete_merged_post_data($event);
+	}
+
+	public function test_delete_merged_post_data_removes_multiple_posts()
+	{
+		$event = new \phpbb\event\data([
+			'post_ids'	=> [10, 11],
+		]);
+
+		$this->helper->expects($this->once())
+			->method('delete_merged_post_times')
+			->with([10, 11]);
+
+		$this->listener->delete_merged_post_data($event);
 	}
 }

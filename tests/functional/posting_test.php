@@ -140,6 +140,21 @@ class posts_merging_test extends \phpbb_functional_test_case
 		return self::submit($form);
 	}
 
+	protected function delete_post($post_id, $permanently = false)
+	{
+		$this->add_lang('posting');
+
+		$crawler = self::request('GET', "posting.php?mode=delete&f=2&p={$post_id}&sid={$this->sid}");
+		$form = $crawler->selectButton('Yes')->form();
+
+		if ($permanently)
+		{
+			$form['delete_permanent']->tick();
+		}
+
+		return self::submit($form);
+	}
+
 	public function test_merging_posts()
 	{
 		$topic = $this->create_topic(2, 'Test merging topic', 'This is the first test topic posted by the testing framework.');
@@ -431,5 +446,40 @@ class posts_merging_test extends \phpbb_functional_test_case
 		$db->sql_freeresult($result);
 
 		$this->assertCount(1, $notifications);
+	}
+
+	public function test_merged_post_data_is_kept_on_soft_delete()
+	{
+		$topic = $this->create_topic(2, 'Test soft delete of merged post', 'This is the first post.');
+		$second_post = $this->create_post(2, $topic['topic_id'], 'Re: Test soft delete of merged post', 'This is the second post and must not be merged.', [
+			'posts_merging_option' => true,
+		]);
+
+		$this->reply_to_topic($topic['topic_id'], 'This is the third post and must be merged.');
+
+		$this->assertNotEmpty($this->get_merging_row($second_post['post_id']));
+
+		$this->delete_post($second_post['post_id']);
+
+		$post = $this->get_post($second_post['post_id']);
+		$this->assertSame(ITEM_DELETED, (int) $post['post_visibility']);
+		$this->assertNotEmpty($this->get_merging_row($second_post['post_id']));
+	}
+
+	public function test_merged_post_data_is_deleted_with_hard_deleted_post()
+	{
+		$topic = $this->create_topic(2, 'Test hard delete of merged post', 'This is the first post.');
+		$second_post = $this->create_post(2, $topic['topic_id'], 'Re: Test hard delete of merged post', 'This is the second post and must not be merged.', [
+			'posts_merging_option' => true,
+		]);
+
+		$this->reply_to_topic($topic['topic_id'], 'This is the third post and must be merged.');
+
+		$this->assertNotEmpty($this->get_merging_row($second_post['post_id']));
+
+		$this->delete_post($second_post['post_id'], true);
+
+		$this->assertEmpty($this->get_post($second_post['post_id']));
+		$this->assertEmpty($this->get_merging_row($second_post['post_id']));
 	}
 }

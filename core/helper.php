@@ -246,4 +246,25 @@ class helper
 		]);
 		$this->db->sql_query($sql);
 	}
+
+	/**
+	 * Delete stored original creation times for posts.
+	 *
+	 * @param array	$post_ids	Post IDs
+	 *
+	 * @return void
+	 */
+	public function delete_merged_post_times(array $post_ids)
+	{
+		$post_ids = array_filter(array_map('intval', $post_ids));
+
+		if (!count($post_ids))
+		{
+			return;
+		}
+
+		$sql = 'DELETE FROM ' . $this->postsmerging_table . '
+			WHERE ' . $this->db->sql_in_set('post_id', $post_ids);
+		$this->db->sql_query($sql);
+	}
 }
