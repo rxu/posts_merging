@@ -292,6 +292,44 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$this->assertSame([], $data['topics']);
 	}
 
+	public function test_topic_search_is_case_insensitive()
+	{
+		$this->login();
+		$this->admin_login();
+
+		$db = self::get_db();
+		$sql = 'SELECT topic_title
+			FROM ' . TOPICS_TABLE . '
+			WHERE topic_id = 1';
+		$result = $db->sql_query_limit($sql, 1);
+		$original_title = (string) $db->sql_fetchfield('topic_title');
+		$db->sql_freeresult($result);
+
+		$test_title = 'CaseInsensitiveSearchTopic';
+
+		try
+		{
+			$db->sql_query('UPDATE ' . TOPICS_TABLE . "
+				SET topic_title = '" . $db->sql_escape($test_title) . "'
+				WHERE topic_id = 1");
+			$this->purge_cache();
+
+			$query = urlencode(utf8_strtolower($test_title));
+			self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging&action=topic_search&q={$query}", [], false);
+			$data = json_decode(self::$client->getResponse()->getContent(), true);
+
+			$this->assertTrue($data['success']);
+			$this->assertContains(1, array_column($data['topics'], 'topic_id'));
+		}
+		finally
+		{
+			$db->sql_query('UPDATE ' . TOPICS_TABLE . "
+				SET topic_title = '" . $db->sql_escape($original_title) . "'
+				WHERE topic_id = 1");
+			$this->purge_cache();
+		}
+	}
+
 	public function test_separator_module()
 	{
 		$this->login();
