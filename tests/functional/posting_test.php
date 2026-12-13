@@ -245,6 +245,33 @@ class posts_merging_test extends \phpbb_functional_test_case
 		$this->assertStringContainsString('Custom merged separator', $posts[0]['post_text']);
 	}
 
+	public function test_custom_separator_and_subject_are_not_double_escaped()
+	{
+		// The ACP stores the separator HTML-escaped, like phpBB stores request data.
+		$this->set_extension_config_text('postsmerging_separators', json_encode([
+			'en' => 'Merged &amp; &quot;quoted&quot; &lt;tag&gt; {TIME}',
+		]));
+
+		$topic = $this->create_topic(2, 'Test escaping', 'This is the first post.');
+		$this->create_post(2, $topic['topic_id'], 'Re: Test escaping', 'This is the second post and must not be merged.', [
+			'posts_merging_option' => true,
+		]);
+
+		$this->reply_to_topic($topic['topic_id'], 'This is the third post and must be merged.', 'Reply Q&A & "quoted" <tag>');
+
+		$posts = $this->get_topic_posts($topic['topic_id']);
+		$this->assertCount(2, $posts);
+
+		$crawler = self::request('GET', "viewtopic.php?f=2&t={$topic['topic_id']}&sid={$this->sid}");
+		$content = $crawler->filter('.postbody .content')->last()->text();
+
+		$this->assertStringContainsString('Merged & "quoted" <tag>', $content);
+		$this->assertStringContainsString('Reply Q&A & "quoted" <tag>', $content);
+		$this->assertStringNotContainsString('&amp;', $content);
+		$this->assertStringNotContainsString('&quot;', $content);
+		$this->assertStringNotContainsString('&lt;', $content);
+	}
+
 	public function test_ignore_merging_posts()
 	{
 		$topic = $this->create_topic(2, 'Test ignoring merging', 'This is the first test topic posted by the testing framework.');

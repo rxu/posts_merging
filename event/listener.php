@@ -214,8 +214,12 @@ class listener implements EventSubscriberInterface
 
 			$lang_iso = $this->separator->get_effective_language($this->language);
 			$interval = $this->helper->get_time_interval($current_time, $merge_post_data['post_time']);
+
+			// Separator templates are stored HTML-escaped, while the merged
+			// message is escaped once below. Decode the template here so the
+			// stored post contains a single layer of escaping.
 			$separator = $this->separator->render(
-				$this->separator->get_template($lang_iso),
+				htmlspecialchars_decode($this->separator->get_template($lang_iso), ENT_COMPAT),
 				$interval,
 				$this->language,
 				$lang_iso
@@ -224,7 +228,8 @@ class listener implements EventSubscriberInterface
 			// Merge subject
 			if (!empty($subject) && $subject != $merge_post_data['post_subject'] && $merge_post_data['post_id'] != $merge_post_data['topic_first_post_id'])
 			{
-				$separator .= $this->language->lang('MERGE_SUBJECT', $subject);
+				$merge_subject = htmlspecialchars_decode($subject, ENT_COMPAT);
+				$separator .= $this->language->lang('MERGE_SUBJECT', $merge_subject);
 			}
 
 			// Merge posts
