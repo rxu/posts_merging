@@ -7,14 +7,16 @@
 	data-l-error="{{ lang('MERGE_NO_TOPICS_REQUEST_ERROR')|e('html_attr') }}">
 
 	<div class="postsmerging-topics-search">
-		<input type="text" class="text postsmerging-topic-input"
-			placeholder="{{ lang('MERGE_NO_TOPICS_SEARCH')|e('html_attr') }}"
-			aria-label="{{ lang('MERGE_NO_TOPICS_SEARCH')|e('html_attr') }}"
-			autocomplete="off" role="combobox" aria-autocomplete="list"
-			aria-expanded="false" aria-controls="postsmerging_topic_suggestions" />
-		<button type="button" class="postsmerging-topic-clear-input" hidden
-			title="{{ lang('MERGE_NO_TOPICS_CLEAR_INPUT')|e('html_attr') }}"
-			aria-label="{{ lang('MERGE_NO_TOPICS_CLEAR_INPUT')|e('html_attr') }}">&times;</button>
+		<div class="postsmerging-topic-input-wrap">
+			<input type="text" class="text postsmerging-topic-input"
+				placeholder="{{ lang('MERGE_NO_TOPICS_SEARCH')|e('html_attr') }}"
+				aria-label="{{ lang('MERGE_NO_TOPICS_SEARCH')|e('html_attr') }}"
+				autocomplete="off" role="combobox" aria-autocomplete="list"
+				aria-expanded="false" aria-controls="postsmerging_topic_suggestions" />
+			<button type="button" class="postsmerging-topic-clear-input" hidden
+				title="{{ lang('MERGE_NO_TOPICS_CLEAR_INPUT')|e('html_attr') }}"
+				aria-label="{{ lang('MERGE_NO_TOPICS_CLEAR_INPUT')|e('html_attr') }}">&times;</button>
+		</div>
 		<div class="postsmerging-topic-suggestions" id="postsmerging_topic_suggestions" role="listbox" hidden></div>
 	</div>
 

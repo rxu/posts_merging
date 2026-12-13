@@ -23,8 +23,10 @@
 	display: none;
 }
 .postsmerging-topics-search {
-	position: relative;
 	margin-bottom: 6px;
+}
+.postsmerging-topic-input-wrap {
+	position: relative;
 }
 .postsmerging-topic-input {
 	display: block;
@@ -55,22 +57,21 @@
 .postsmerging-topic-clear-input:hover {
 	color: #bc2a4d;
 }
+/* Kept in the normal flow: the ACP sets `overflow: hidden` on `fieldset dl`,
+   which would clip an absolutely positioned dropdown. */
 .postsmerging-topic-suggestions {
-	position: absolute;
-	top: 100%;
-	right: 0;
-	left: 0;
-	z-index: 100;
-	max-height: 200px;
+	max-height: calc(5 * 2em);
+	margin-top: 2px;
 	overflow-y: auto;
 	border: 1px solid #ccc;
 	background: #fff;
 }
 .postsmerging-topic-suggestion {
 	display: flex;
-	align-items: baseline;
+	align-items: center;
 	gap: 6px;
-	padding: 4px 6px;
+	height: 2em;
+	padding: 0 6px;
 	cursor: pointer;
 }
 .postsmerging-topic-suggestion:hover,
@@ -83,7 +84,9 @@
 .postsmerging-topic-suggestion-title {
 	flex: 1 1 auto;
 	min-width: 0;
-	overflow-wrap: anywhere;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 .postsmerging-topic-suggestion-forum {
 	flex: 0 1 auto;
@@ -154,7 +157,9 @@
 .postsmerging-topic-title {
 	flex: 1 1 auto;
 	min-width: 0;
-	overflow-wrap: anywhere;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 .postsmerging-topic-forum {
 	flex: 0 1 auto;
@@ -222,67 +227,14 @@
 		margin-left: auto;
 		padding: 4px 2px;
 	}
-	.postsmerging-topic-row {
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr) auto;
-		column-gap: 6px;
-		row-gap: 2px;
-		padding: 5px 6px;
-	}
-	.postsmerging-topic-id {
-		grid-column: 1;
-		grid-row: 1;
-	}
-	.postsmerging-topic-title {
-		grid-column: 2;
-		grid-row: 1;
-	}
 	.postsmerging-topic-remove {
 		display: inline-flex;
-		grid-column: 3;
-		grid-row: 1;
 		align-items: center;
 		justify-content: center;
-		align-self: start;
-		justify-self: end;
 		min-width: 28px;
 		min-height: 28px;
 		padding: 0 4px;
 		font-size: 20px;
-	}
-	.postsmerging-topic-forum {
-		grid-column: 2 / 4;
-		grid-row: 2;
-		max-width: none;
-		overflow: visible;
-		white-space: normal;
-		overflow-wrap: anywhere;
-	}
-	.postsmerging-topic-suggestion {
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr) auto;
-		column-gap: 6px;
-		row-gap: 2px;
-	}
-	.postsmerging-topic-suggestion-id {
-		grid-column: 1;
-		grid-row: 1;
-	}
-	.postsmerging-topic-suggestion-title {
-		grid-column: 2;
-		grid-row: 1;
-	}
-	.postsmerging-topic-suggestion-add {
-		grid-column: 3;
-		grid-row: 1;
-	}
-	.postsmerging-topic-suggestion-forum {
-		grid-column: 2 / 4;
-		grid-row: 2;
-		max-width: none;
-		overflow: visible;
-		white-space: normal;
-		overflow-wrap: anywhere;
 	}
 }
 </style>

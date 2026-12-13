@@ -326,12 +326,16 @@
 		index = (index + count) % count;
 		this.activeIndex = index;
 
-		this.$suggestions.find('.postsmerging-topic-suggestion')
+		var $active = this.$suggestions.find('.postsmerging-topic-suggestion')
 			.removeClass('postsmerging-topic-suggestion-active')
 			.eq(index)
 			.addClass('postsmerging-topic-suggestion-active');
 
 		this.$input.attr('aria-activedescendant', 'postsmerging_topic_suggestion_' + index);
+
+		if ($active[0] && $active[0].scrollIntoView) {
+			$active[0].scrollIntoView({block: 'nearest'});
+		}
 	};
 
 	TopicPicker.prototype.moveActive = function(step) {
