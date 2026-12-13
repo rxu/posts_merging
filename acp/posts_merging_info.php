@@ -17,7 +17,7 @@ class posts_merging_info
 		return [
 			'filename'	=> '\rxu\postsmerging\acp\posts_merging_module',
 			'title'		=> 'ACP_POSTS_MERGING_SETTINGS',
-			'version'	=> '3.1.2',
+			'version'	=> '3.1.3',
 			'modes'		=> [
 				'config_posts_merging'	=> ['title' => 'SETTINGS', 'auth' => 'ext_rxu/postsmerging && acl_a_board', 'cat' => ['ACP_POSTS_MERGING_SETTINGS']],
 				'separator'				=> ['title' => 'ACP_POSTS_MERGING_SEPARATOR', 'auth' => 'ext_rxu/postsmerging && acl_a_board', 'cat' => ['ACP_POSTS_MERGING_SETTINGS']],
