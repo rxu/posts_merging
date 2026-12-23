@@ -43,10 +43,22 @@ class v_3_0_1 extends \phpbb\db\migration\migration
 			// Add new permissions.
 			['permission.add', ['u_posts_merging', true]],
 			['permission.add', ['u_posts_merging_ignore', true]],
-			['permission.permission_set', ['ROLE_USER_FULL', 'u_posts_merging']],
-			['permission.permission_set', ['ROLE_USER_STANDARD', 'u_posts_merging']],
-			['permission.permission_set', ['ROLE_USER_FULL', 'u_posts_merging_ignore']],
-			['permission.permission_set', ['ROLE_USER_STANDARD', 'u_posts_merging_ignore']],
+			['if', [
+				['permission.role_exists', ['ROLE_USER_FULL']],
+				['permission.permission_set', ['ROLE_USER_FULL', 'u_posts_merging']],
+			]],
+			['if', [
+				['permission.role_exists', ['ROLE_USER_STANDARD']],
+				['permission.permission_set', ['ROLE_USER_STANDARD', 'u_posts_merging']],
+			]],
+			['if', [
+				['permission.role_exists', ['ROLE_USER_FULL']],
+				['permission.permission_set', ['ROLE_USER_FULL', 'u_posts_merging_ignore']],
+			]],
+			['if', [
+				['permission.role_exists', ['ROLE_USER_STANDARD']],
+				['permission.permission_set', ['ROLE_USER_STANDARD', 'u_posts_merging_ignore']],
+			]],
 
 			// Copy legacy ACL assignments and post data.
 			['custom', [[$this, 'copy_legacy_acl']]],
@@ -118,6 +130,8 @@ class v_3_0_1 extends \phpbb\db\migration\migration
 				continue;
 			}
 
+			// The 2.x settings replace the defaults set above: a role without a row had "No"
+			$this->db->sql_query('DELETE FROM ' . ACL_ROLES_DATA_TABLE . ' WHERE auth_option_id = ' . (int) $new_id);
 			$this->copy_acl_roles($old_id, $new_id);
 			$this->copy_acl_groups($old_id, $new_id);
 			$this->copy_acl_users($old_id, $new_id);

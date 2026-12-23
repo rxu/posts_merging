@@ -171,7 +171,8 @@ class migration_v_3_0_1_test extends \phpbb_database_test_case
 		$roles = $this->get_acl_settings(ACL_ROLES_DATA_TABLE, 'role_id', $new_id);
 		$this->assertSame(1, $roles[1]);
 		$this->assertSame(0, $roles[2]);
-		$this->assertSame(1, $roles[3]);
+		// Role 3 had no row in 2.x, so its default row must not survive.
+		$this->assertArrayNotHasKey(3, $roles);
 
 		$groups = $this->get_acl_settings(ACL_GROUPS_TABLE, 'group_id', $new_id, 'forum_id');
 		$this->assertSame(1, $groups['1:2']);
@@ -180,6 +181,64 @@ class migration_v_3_0_1_test extends \phpbb_database_test_case
 		$users = $this->get_acl_settings(ACL_USERS_TABLE, 'user_id', $new_id, 'forum_id');
 		$this->assertSame(1, $users['2:0']);
 		$this->assertSame(1, $users['3:0']);
+	}
+
+	public function test_copy_legacy_acl_keeps_role_defaults_without_legacy_permissions()
+	{
+		$new_options = ['u_posts_merging', 'u_posts_merging_ignore'];
+		$this->delete_acl_options_by_name(['u_postsmerging', 'u_postsmerging_ignore', 'u_posts_merging', 'u_posts_merging_ignore']);
+
+		$new_ids = [];
+		foreach ($new_options as $option)
+		{
+			$this->db->sql_query('INSERT INTO ' . ACL_OPTIONS_TABLE . ' ' . $this->db->sql_build_array('INSERT', [
+				'auth_option'	=> $option,
+				'is_global'		=> 1,
+				'is_local'		=> 1,
+			]));
+			$new_ids[] = (int) $this->db->sql_last_inserted_id();
+		}
+
+		$this->db->sql_multi_insert(ACL_ROLES_DATA_TABLE, [
+			['role_id' => 1, 'auth_option_id' => $new_ids[0], 'auth_setting' => 1],
+			['role_id' => 2, 'auth_option_id' => $new_ids[0], 'auth_setting' => 1],
+			['role_id' => 1, 'auth_option_id' => $new_ids[1], 'auth_setting' => 1],
+		]);
+
+		$this->migration->copy_legacy_acl();
+
+		$this->assertSame([1 => 1, 2 => 1], $this->get_acl_settings(ACL_ROLES_DATA_TABLE, 'role_id', $new_ids[0]));
+		$this->assertSame([1 => 1], $this->get_acl_settings(ACL_ROLES_DATA_TABLE, 'role_id', $new_ids[1]));
+	}
+
+	public function test_update_data_guards_role_permission_sets()
+	{
+		$guarded = [];
+		foreach ($this->migration->update_data() as $step)
+		{
+			if ($step[0] === 'permission.permission_set')
+			{
+				$this->fail('permission.permission_set must be guarded by permission.role_exists');
+			}
+
+			if ($step[0] !== 'if')
+			{
+				continue;
+			}
+
+			$condition = $step[1][0];
+			$action = $step[1][1];
+			$this->assertSame('permission.role_exists', $condition[0]);
+			$this->assertSame('permission.permission_set', $action[0]);
+			$guarded[$condition[1][0] . ':' . $action[1][1]] = true;
+		}
+
+		$this->assertSame([
+			'ROLE_USER_FULL:u_posts_merging'			=> true,
+			'ROLE_USER_STANDARD:u_posts_merging'		=> true,
+			'ROLE_USER_FULL:u_posts_merging_ignore'		=> true,
+			'ROLE_USER_STANDARD:u_posts_merging_ignore'	=> true,
+		], $guarded);
 	}
 
 	protected function get_config_text($name)
