@@ -18,14 +18,52 @@
 		['ffffff', 'd1d5db', '6b7280', '374151', '111827']
 	];
 
+	var form = document.getElementById('config_posts_merging_separator');
+	var textarea = document.getElementById('postsmerging_separator_text');
+	var modeSelect = form.querySelector('select[name="separator_mode"]');
 	var toggle = document.getElementById('postsmerging_color_toggle');
 	var popover = document.getElementById('postsmerging_color_popover');
 	var container = document.getElementById('postsmerging_color_palette');
 	var customInput = document.getElementById('postsmerging_color_custom');
 	var control = document.getElementById('postsmerging_color_control');
 	var formatButtons = document.getElementById('format-buttons');
+	var initialValue = textarea.value;
+	var initialMode = modeSelect ? modeSelect.value : 'custom';
 
 	formatButtons.insertBefore(control, formatButtons.querySelector('select[name="addbbcode20"]'));
+
+	function setMode(value) {
+		if (modeSelect) {
+			modeSelect.value = value;
+		}
+	}
+
+	if (modeSelect) {
+		modeSelect.addEventListener('change', function() {
+			initialMode = this.value;
+		});
+	}
+
+	textarea.addEventListener('input', function() {
+		if (textarea.value === initialValue) {
+			if (initialMode !== 'custom') {
+				setMode(initialMode);
+			}
+			return;
+		}
+
+		setMode('custom');
+	});
+
+	function markCustom(event) {
+		if (event.target.closest('#postsmerging_color_control')) {
+			return;
+		}
+		setMode('custom');
+	}
+
+	formatButtons.addEventListener('click', markCustom);
+	formatButtons.addEventListener('change', markCustom);
 
 	function setOpen(open) {
 		popover.hidden = !open;
@@ -33,12 +71,8 @@
 	}
 
 	function insertColor(color) {
-		var textarea = document.getElementById('postsmerging_separator_text');
-
 		bbfontstyle('[color=#' + color + ']', '[/color]');
-		if (textarea) {
-			textarea.dispatchEvent(new Event('input', { bubbles: true }));
-		}
+		textarea.dispatchEvent(new Event('input', { bubbles: true }));
 		setOpen(false);
 	}
 
