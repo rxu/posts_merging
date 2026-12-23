@@ -95,9 +95,9 @@ class migration_v_3_1_0_test extends \phpbb_database_test_case
 		$this->assertSame(['de' => 'custom'], $this->get_separator_map());
 
 		$this->set_config_text('postsmerging_separators', '{}');
-		$this->set_config_text('postsmerging_separator_text', 'Добавлено спустя %s:');
+		$this->set_config_text('postsmerging_separator_text', 'Added after %s:');
 		$this->migration->migrate_legacy_separator();
-		$this->assertSame(['en' => 'Добавлено спустя {TIME}:'], $this->get_separator_map());
+		$this->assertSame(['en' => 'Added after {TIME}:'], $this->get_separator_map());
 
 		$this->set_config_text('postsmerging_separators', '{}');
 		$this->set_config_text('postsmerging_separator_text', '100%% done %s %%s');
