@@ -377,7 +377,7 @@ class posts_merging_module
 
 		$selected_status = $language->lang($this->get_status_language_key($separator_mode));
 		$preview_template = $this->get_preview_template($separator, $separator_mode, $separator_text, $default_lang);
-		$separator_text_display = htmlspecialchars_decode($separator_text, ENT_COMPAT);
+		$separator_text_display = html_entity_decode((string) $separator_text, ENT_COMPAT, 'UTF-8');
 
 		$template->assign_vars([
 			'S_ERROR'					=> count($error) > 0,
@@ -548,7 +548,40 @@ class posts_merging_module
 		$auth = $phpbb_container->get('auth');
 
 		$this->is_founder = (isset($user->data['user_type']) && $user->data['user_type'] == USER_FOUNDER);
-		$this->readable_forum_ids = $this->is_founder ? null : array_map('intval', array_keys($auth->acl_getf('f_read', true)));
+
+		if ($this->is_founder)
+		{
+			$this->readable_forum_ids = null;
+		}
+		else
+		{
+			$readable_forum_ids = array_map('intval', array_keys($auth->acl_getf('f_read', true)));
+
+			if (count($readable_forum_ids))
+			{
+				$db = $this->get_db();
+				$user_id = (int) $user->data['user_id'];
+				$sql = 'SELECT f.forum_id
+					FROM ' . FORUMS_TABLE . ' f
+					LEFT JOIN ' . FORUMS_ACCESS_TABLE . ' fa
+						ON (fa.forum_id = f.forum_id
+							AND fa.user_id = ' . $user_id . "
+							AND fa.session_id = '" . $db->sql_escape((string) $user->session_id) . "')
+					WHERE " . $db->sql_in_set('f.forum_id', $readable_forum_ids) . "
+						AND (f.forum_password = '' OR fa.user_id IS NOT NULL)";
+				$result = $db->sql_query($sql);
+				$readable_forum_ids = [];
+
+				while ($row = $db->sql_fetchrow($result))
+				{
+					$readable_forum_ids[] = (int) $row['forum_id'];
+				}
+				$db->sql_freeresult($result);
+			}
+
+			$this->readable_forum_ids = $readable_forum_ids;
+		}
+
 		$this->access_initialized = true;
 	}
 
@@ -608,9 +641,9 @@ class posts_merging_module
 			{
 				$topics[] = [
 					'topic_id'		=> (int) $row['topic_id'],
-					'topic_title'	=> htmlspecialchars_decode((string) $row['topic_title'], ENT_COMPAT),
+					'topic_title'	=> html_entity_decode((string) $row['topic_title'], ENT_COMPAT, 'UTF-8'),
 					'forum_id'		=> (int) $row['forum_id'],
-					'forum_name'	=> htmlspecialchars_decode((string) $row['forum_name'], ENT_COMPAT),
+					'forum_name'	=> html_entity_decode((string) $row['forum_name'], ENT_COMPAT, 'UTF-8'),
 				];
 			}
 			$db->sql_freeresult($result);
@@ -642,7 +675,7 @@ class posts_merging_module
 
 		foreach ($forum_list as $forum_id => $forum_row)
 		{
-			$forum_name = htmlspecialchars_decode((string) $forum_row['forum_name'], ENT_COMPAT);
+			$forum_name = html_entity_decode((string) $forum_row['forum_name'], ENT_COMPAT, 'UTF-8');
 
 			$template->assign_block_vars('forums', [
 				'FORUM_ID'		=> (int) $forum_id,
@@ -688,8 +721,8 @@ class posts_merging_module
 
 			if ($is_approved)
 			{
-				$title = htmlspecialchars_decode((string) $row['topic_title'], ENT_COMPAT);
-				$forum_name = htmlspecialchars_decode((string) $row['forum_name'], ENT_COMPAT);
+				$title = html_entity_decode((string) $row['topic_title'], ENT_COMPAT, 'UTF-8');
+				$forum_name = html_entity_decode((string) $row['forum_name'], ENT_COMPAT, 'UTF-8');
 			}
 			else
 			{

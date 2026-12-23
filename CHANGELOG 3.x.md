@@ -12,10 +12,11 @@ The first public release of the 3.x series. Compared with 2.1.0:
 
 - Support for phpBB 3.3 and PHP 8.
 - Merged replies go through phpBB's normal post submission, so search indexing,
-  read tracking and topic watch work as they do for a regular reply. No
-  notifications are sent for the merged content: the merged post keeps its
-  original `post_id`, and phpBB suppresses repeated notifications for the same
-  post.
+  read tracking, topic watch and notifications work as they do for a regular
+  reply. Because the merged post keeps its original `post_id`, phpBB suppresses
+  repeated notifications for users who were already notified about that post;
+  new topic/forum watchers and new quote recipients can still receive a
+  notification.
 - The posting form has a "Do not merge with previous post" option. It is
   shown to users who have both merging permissions.
 - The separator can be configured separately for every installed language:

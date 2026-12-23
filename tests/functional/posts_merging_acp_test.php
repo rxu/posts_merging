@@ -219,6 +219,150 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		}
 	}
 
+	public function test_topic_emoji_is_decoded_in_acp()
+	{
+		$this->login();
+		$this->admin_login();
+
+		$db = self::get_db();
+		$sql = 'SELECT topic_title
+			FROM ' . TOPICS_TABLE . '
+			WHERE topic_id = 1';
+		$result = $db->sql_query_limit($sql, 1);
+		$original_title = (string) $db->sql_fetchfield('topic_title');
+		$db->sql_freeresult($result);
+
+		$stored_title = 'Party &#127881;';
+		$display_title = "Party \u{1F389}";
+
+		try
+		{
+			$db->sql_query('UPDATE ' . TOPICS_TABLE . "
+				SET topic_title = '" . $db->sql_escape($stored_title) . "'
+				WHERE topic_id = 1");
+			$db->sql_query('UPDATE ' . CONFIG_TEXT_TABLE . "
+				SET config_value = '1'
+				WHERE config_name = 'postsmerging_excluded_topics'");
+			$this->purge_cache();
+
+			$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging");
+			$title = $crawler->filter('.postsmerging-topic-title');
+			$this->assertCount(1, $title);
+			$this->assertSame($display_title, $title->text());
+			$this->assertStringNotContainsString('&#127881;', $title->text());
+
+			$query = urlencode('Party');
+			self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging&action=topic_search&q={$query}", [], false);
+			$data = json_decode(self::$client->getResponse()->getContent(), true);
+
+			$this->assertTrue($data['success']);
+			$found = null;
+			foreach ($data['topics'] as $topic)
+			{
+				if ($topic['topic_id'] === 1)
+				{
+					$found = $topic;
+					break;
+				}
+			}
+
+			$this->assertNotNull($found);
+			$this->assertSame($display_title, $found['topic_title']);
+		}
+		finally
+		{
+			$db->sql_query('UPDATE ' . TOPICS_TABLE . "
+				SET topic_title = '" . $db->sql_escape($original_title) . "'
+				WHERE topic_id = 1");
+			$this->purge_cache();
+		}
+	}
+
+	public function test_password_protected_forum_is_hidden_from_non_founder_admin()
+	{
+		$username = 'merging_admin';
+		$user_id = $this->create_user($username);
+		$this->add_user_group('ADMINISTRATORS', [$username]);
+
+		$db = self::get_db();
+		$sql = 'SELECT forum_password
+			FROM ' . FORUMS_TABLE . '
+			WHERE forum_id = 2';
+		$result = $db->sql_query_limit($sql, 1);
+		$original_password = (string) $db->sql_fetchfield('forum_password');
+		$db->sql_freeresult($result);
+
+		$sql = 'SELECT t.topic_title, f.forum_name
+			FROM ' . TOPICS_TABLE . ' t
+			LEFT JOIN ' . FORUMS_TABLE . ' f ON f.forum_id = t.forum_id
+			WHERE t.topic_id = 1';
+		$result = $db->sql_query_limit($sql, 1);
+		$row = $db->sql_fetchrow($result);
+		$db->sql_freeresult($result);
+		$topic_title = html_entity_decode((string) $row['topic_title'], ENT_COMPAT, 'UTF-8');
+		$forum_name = html_entity_decode((string) $row['forum_name'], ENT_COMPAT, 'UTF-8');
+
+		try
+		{
+			$db->sql_query('UPDATE ' . FORUMS_TABLE . "
+				SET forum_password = '" . $db->sql_escape($this->get_passwords_manager()->hash('secret')) . "'
+				WHERE forum_id = 2");
+			$db->sql_query('DELETE FROM ' . FORUMS_ACCESS_TABLE . ' WHERE forum_id = 2');
+			$db->sql_query('UPDATE ' . CONFIG_TEXT_TABLE . "
+				SET config_value = '1'
+				WHERE config_name = 'postsmerging_excluded_topics'");
+			$this->purge_cache();
+
+			$this->login($username);
+			$this->admin_login($username);
+
+			self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging&action=topic_search&q=1", [], false);
+			$data = json_decode(self::$client->getResponse()->getContent(), true);
+			$this->assertTrue($data['success']);
+			$this->assertSame([], $data['topics']);
+
+			$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging");
+			$this->assertCount(0, $crawler->filter('#postsmerging_excluded_forums option[value="2"]'));
+			$this->assertCount(0, $crawler->filter('.postsmerging-topic-row'));
+
+			$db->sql_query('INSERT INTO ' . FORUMS_ACCESS_TABLE . ' ' . $db->sql_build_array('INSERT', [
+				'forum_id'		=> 2,
+				'user_id'		=> $user_id,
+				'session_id'	=> (string) $this->sid,
+			]));
+
+			self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging&action=topic_search&q=1", [], false);
+			$data = json_decode(self::$client->getResponse()->getContent(), true);
+			$this->assertTrue($data['success']);
+			$found = null;
+			foreach ($data['topics'] as $topic)
+			{
+				if ($topic['topic_id'] === 1)
+				{
+					$found = $topic;
+					break;
+				}
+			}
+			$this->assertNotNull($found);
+			$this->assertSame($topic_title, $found['topic_title']);
+			$this->assertSame($forum_name, $found['forum_name']);
+
+			$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging");
+			$this->assertCount(1, $crawler->filter('#postsmerging_excluded_forums option[value="2"]'));
+			$this->assertCount(1, $crawler->filter('.postsmerging-topic-row'));
+			$this->assertSame($topic_title, $crawler->filter('.postsmerging-topic-title')->text());
+			$this->assertSame($forum_name, $crawler->filter('.postsmerging-topic-forum')->attr('title'));
+		}
+		finally
+		{
+			$db->sql_query('DELETE FROM ' . FORUMS_ACCESS_TABLE . ' WHERE forum_id = 2');
+			$db->sql_query('UPDATE ' . FORUMS_TABLE . "
+				SET forum_password = '" . $db->sql_escape($original_password) . "'
+				WHERE forum_id = 2");
+			$this->purge_cache();
+		}
+	}
+
 	public function test_excluded_forums_truncate_long_names()
 	{
 		$this->login();
@@ -414,6 +558,11 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$map = $this->get_separator_map();
 		$this->assertArrayHasKey('en', $map);
 		$this->assertNull($map['en']);
+
+		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=separator");
+		$main = $crawler->filter('div[class="main"]');
+		$this->assertContainsLang('MERGE_SEPARATOR_PREVIEW_EMPTY', $main->text());
+		$this->assertStringContainsString('line break', $main->text());
 	}
 
 	public function test_separator_preview_works_below_min_post_chars()

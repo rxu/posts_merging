@@ -198,6 +198,14 @@ class helper_test extends \phpbb_test_case
 		$this->get_helper([], $db)->delete_merged_post_times([]);
 	}
 
+	public function test_prepare_text_for_storage_requires_all_flags()
+	{
+		$method = new \ReflectionMethod(\rxu\postsmerging\core\helper::class, 'prepare_text_for_storage');
+
+		$this->assertSame(9, $method->getNumberOfParameters());
+		$this->assertSame(9, $method->getNumberOfRequiredParameters());
+	}
+
 	public function test_prepare_text_for_merge()
 	{
 		$bbcode_uid = '1a2b3c4d';

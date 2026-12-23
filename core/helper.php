@@ -176,7 +176,7 @@ class helper
 	 *
 	 * @return array Warning messages
 	 */
-	public function prepare_text_for_storage(&$text, &$bbcode_uid, &$bbcode_bitfield, $allow_bbcode, $allow_urls, $allow_smilies, $allow_img = true, $allow_flash = true, $allow_url_bbcode = true)
+	public function prepare_text_for_storage(&$text, &$bbcode_uid, &$bbcode_bitfield, $allow_bbcode, $allow_urls, $allow_smilies, $allow_img, $allow_flash, $allow_url_bbcode)
 	{
 		if (!class_exists('parse_message'))
 		{
