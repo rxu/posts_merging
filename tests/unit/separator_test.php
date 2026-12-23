@@ -34,7 +34,7 @@ class separator_test extends \phpbb_test_case
 			$config_text = $this->createMock(\phpbb\config\db_text::class);
 			$config_text->method('get')
 				->with('postsmerging_separators')
-				->willReturn(json_encode((object) $map, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+				->willReturn(json_encode((object) $map, JSON_UNESCAPED_SLASHES));
 		}
 
 		$db = $db ?: $this->createMock(\phpbb\db\driver\driver_interface::class);
@@ -180,19 +180,23 @@ class separator_test extends \phpbb_test_case
 
 	public function test_save_map()
 	{
+		$map = ['en' => "Merged \u{1F389} / test", 'de' => null];
+
 		$config_text = $this->createMock(\phpbb\config\db_text::class);
 		$config_text->expects($this->once())
 			->method('set')
 			->with(
 				'postsmerging_separators',
-				$this->callback(function ($json)
+				$this->callback(function ($json) use ($map)
 				{
-					return json_decode($json, true) === ['en' => 'custom', 'de' => null];
+					return strpos($json, '\\ud83c\\udf89') !== false
+						&& strpos($json, '/ test') !== false
+						&& json_decode($json, true) === $map;
 				})
 			);
 
 		$separator = $this->get_separator([], [], null, null, $config_text);
-		$separator->save_map(['en' => 'custom', 'de' => null]);
+		$separator->save_map($map);
 	}
 
 	public function test_get_effective_language()

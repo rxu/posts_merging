@@ -245,6 +245,12 @@ class listener implements EventSubscriberInterface
 				$separator = preg_replace('#\[/?[a-z*]+(?:=[^\]]*)?\]#i', '', $separator);
 			}
 
+			// Do not glue merged messages together when no separator is used
+			if ($separator === '')
+			{
+				$separator = "\n";
+			}
+
 			// Merge posts
 			$merge_post_data['post_text'] = $merge_post_data['post_text'] . $separator . $data['message'];
 

@@ -93,6 +93,16 @@ class migration_v_3_1_0_test extends \phpbb_database_test_case
 		$this->delete_config_text(['postsmerging_separator_text']);
 		$this->migration->migrate_legacy_separator();
 		$this->assertSame(['de' => 'custom'], $this->get_separator_map());
+
+		$legacy = "Разделитель / separator";
+		$this->set_config_text('postsmerging_separators', '{}');
+		$this->set_config_text('postsmerging_separator_text', $legacy);
+		$this->migration->migrate_legacy_separator();
+		$raw = (string) $this->get_config_text('postsmerging_separators');
+		$this->assertStringContainsString('\\u0420', $raw);
+		$this->assertStringNotContainsString('Разделитель', $raw);
+		$this->assertStringContainsString('/', $raw);
+		$this->assertSame(['en' => $legacy], $this->get_separator_map());
 	}
 
 	public function test_restore_legacy_separator()

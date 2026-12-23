@@ -416,6 +416,100 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 		$this->assertNull($map['en']);
 	}
 
+	public function test_separator_preview_works_below_min_post_chars()
+	{
+		$this->login();
+		$this->admin_login();
+
+		$db = self::get_db();
+		$sql = 'SELECT config_value
+			FROM ' . CONFIG_TABLE . "
+			WHERE config_name = 'min_post_chars'";
+		$result = $db->sql_query_limit($sql, 1);
+		$original_min_post_chars = (string) $db->sql_fetchfield('config_value');
+		$db->sql_freeresult($result);
+
+		try
+		{
+			$db->sql_query('UPDATE ' . CONFIG_TABLE . "
+				SET config_value = '10'
+				WHERE config_name = 'min_post_chars'");
+			$db->sql_query('UPDATE ' . CONFIG_TEXT_TABLE . "
+				SET config_value = '{\"en\":\"..\"}'
+				WHERE config_name = 'postsmerging_separators'");
+			$this->purge_cache();
+
+			$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=separator");
+
+			$this->assertCount(1, $crawler->filter('#merge-separator-preview'));
+			$this->assertSame('..', $crawler->filter('#merge-separator-preview p')->text());
+			$this->assertStringNotContainsString('Cannot load XML', $crawler->filter('div[class="main"]')->text());
+		}
+		finally
+		{
+			$db->sql_query('UPDATE ' . CONFIG_TABLE . "
+				SET config_value = '" . $db->sql_escape($original_min_post_chars) . "'
+				WHERE config_name = 'min_post_chars'");
+			$this->purge_cache();
+		}
+	}
+
+	public function test_separator_preserves_leading_and_trailing_newlines()
+	{
+		$this->login();
+		$this->admin_login();
+
+		$this->add_lang_ext('rxu/postsmerging', 'info_acp_posts_merging');
+
+		$posted_separator = "\n\nMerged after: {TIME}\n\n";
+
+		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=separator");
+		$form = $crawler->selectButton('Submit')->form();
+		$form->setValues([
+			'separator_mode'				=> 'custom',
+			'postsmerging_separator_text'	=> $posted_separator,
+		]);
+		$crawler = self::submit($form);
+		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
+
+		$map = $this->get_separator_map();
+		$this->assertSame($posted_separator, $map['en']);
+
+		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=separator");
+		$textarea = $crawler->filter('textarea[name="postsmerging_separator_text"]');
+		$this->assertSame($posted_separator, $textarea->text());
+	}
+
+	public function test_separator_with_emoji_is_stored_escaped()
+	{
+		$this->login();
+		$this->admin_login();
+
+		$this->add_lang_ext('rxu/postsmerging', 'info_acp_posts_merging');
+
+		$posted_separator = "Merged \u{1F389} after {TIME}";
+
+		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=separator");
+		$form = $crawler->selectButton('Submit')->form();
+		$form->setValues([
+			'separator_mode'				=> 'custom',
+			'postsmerging_separator_text'	=> $posted_separator,
+		]);
+		$crawler = self::submit($form);
+		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('div[class="successbox"] > p')->text());
+
+		$raw = $this->get_config_text_value('postsmerging_separators');
+		$this->assertStringContainsString('\\ud83c\\udf89', $raw);
+		$this->assertStringNotContainsString("\u{1F389}", $raw);
+
+		$map = $this->get_separator_map();
+		$this->assertSame($posted_separator, $map['en']);
+
+		$crawler = self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=separator");
+		$textarea = $crawler->filter('textarea[name="postsmerging_separator_text"]');
+		$this->assertSame($posted_separator, $textarea->text());
+	}
+
 	public function test_separator_special_characters_round_trip()
 	{
 		$this->login();

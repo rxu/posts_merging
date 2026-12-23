@@ -117,7 +117,7 @@ class separator
 
 		$this->config_text->set(self::CONFIG_KEY, json_encode(
 			(object) $separators,
-			JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+			JSON_UNESCAPED_SLASHES
 		));
 	}
 

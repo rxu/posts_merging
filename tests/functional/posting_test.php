@@ -370,6 +370,22 @@ class posts_merging_test extends \phpbb_functional_test_case
 		$this->assertStringContainsString('Custom merged separator', $posts[0]['post_text']);
 	}
 
+	public function test_empty_separator_keeps_line_break()
+	{
+		$this->set_extension_config_text('postsmerging_separators', json_encode([
+			'en' => null,
+		]));
+
+		$topic = $this->create_topic(2, 'Test empty separator', 'Three.');
+		$this->reply_to_topic($topic['topic_id'], 'Four.');
+
+		$posts = $this->get_topic_posts($topic['topic_id']);
+		$this->assertCount(1, $posts);
+		$this->assertStringContainsString('Three.<br/>', $posts[0]['post_text']);
+		$this->assertStringContainsString('Four.', $posts[0]['post_text']);
+		$this->assertStringNotContainsString('Three.Four.', $posts[0]['post_text']);
+	}
+
 	public function test_custom_separator_and_subject_are_not_double_escaped()
 	{
 		// The ACP stores the separator HTML-escaped, like phpBB stores request data.

@@ -452,7 +452,7 @@ class listener_test extends \phpbb_test_case
 		$this->assertSame('reply', $event['mode']);
 	}
 
-	protected function get_posts_merging_event(&$posted_text, $enable_bbcode, $subject)
+	protected function get_posts_merging_event(&$posted_text, $enable_bbcode, $subject, $separator_render = "[size=85][color=green]Added after:[/color][/size]\n")
 	{
 		$this->config['allow_post_links'] = true;
 		$this->config['allow_post_flash'] = true;
@@ -500,7 +500,7 @@ class listener_test extends \phpbb_test_case
 		$this->helper->method('get_time_interval')->willReturn(new \DateInterval('PT1M'));
 		$this->separator->method('get_effective_language')->willReturn('en');
 		$this->separator->method('get_template')->willReturn('[size=85][color=green]Added after {TIME}[/color][/size]');
-		$this->separator->method('render')->willReturn("[size=85][color=green]Added after:[/color][/size]\n");
+		$this->separator->method('render')->willReturn($separator_render);
 		$this->language->method('lang')->willReturnCallback(function ($lang_key, ...$args) {
 			return '[size=85][color=green]' . implode('', $args) . "[/color][/size]\n";
 		});
@@ -555,6 +555,17 @@ class listener_test extends \phpbb_test_case
 		$this->assertStringContainsString("Party & \u{1F389}", $posted_text);
 		$this->assertStringNotContainsString('&#127881;', $posted_text);
 		$this->assertStringContainsString('[size=85][color=green]', $posted_text);
+	}
+
+	public function test_posts_merging_uses_line_break_when_separator_is_empty()
+	{
+		$posted_text = '';
+		$event = $this->get_posts_merging_event($posted_text, true, 'Old subject', '');
+
+		$this->listener->posts_merging($event);
+
+		$this->assertSame('edit', $event['mode']);
+		$this->assertSame("Old post\nNew post", $posted_text);
 	}
 
 	public function test_get_posts_merging_option()

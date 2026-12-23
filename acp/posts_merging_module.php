@@ -321,7 +321,7 @@ class posts_merging_module
 			? ['builtin', 'custom', 'none']
 			: ['inherit', 'builtin', 'custom', 'none'];
 		$separator_mode = (string) $request->variable('separator_mode', $state);
-		$separator_text = $request->variable('postsmerging_separator_text', '', true);
+		$separator_text = $request->untrimmed_variable('postsmerging_separator_text', '', true);
 		$error = [];
 
 		if (!in_array($separator_mode, $allowed_modes, true))
@@ -443,7 +443,7 @@ class posts_merging_module
 			}
 
 			$message_parser = new \parse_message($preview_text);
-			$message_parser->parse(true, true, true, true, true, true, true, true);
+			$message_parser->parse(true, true, true, true, true, true, true, true, 'separator');
 			$template->assign_var('SEPARATOR_PREVIEW', $message_parser->format_display(true, true, true, false));
 			$template->assign_var('S_SEPARATOR_PREVIEW', true);
 		}

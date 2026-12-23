@@ -176,7 +176,7 @@ class v_3_1_0 extends \phpbb\db\migration\migration
 	 */
 	protected function encode_map(array $separators)
 	{
-		return json_encode((object) $separators, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+		return json_encode((object) $separators, JSON_UNESCAPED_SLASHES);
 	}
 
 	/**
