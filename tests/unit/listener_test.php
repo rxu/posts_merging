@@ -105,6 +105,7 @@ class listener_test extends \phpbb_test_case
 		$this->assertSame('modify_sql', $events['core.viewtopic_get_post_data']);
 		$this->assertSame('modify_sql', $events['core.viewforum_get_topic_data']);
 		$this->assertSame('modify_sql', $events['core.display_forums_modify_sql']);
+		$this->assertSame('modify_forum_rows_post_created', $events['core.display_forums_modify_forum_rows']);
 		$this->assertSame('modify_topic_last_post_time', $events['core.viewforum_modify_topicrow']);
 		$this->assertSame('modify_topic_last_post_time', $events['core.display_forums_modify_template_vars']);
 		$this->assertSame('modify_viewtopic_rowset', $events['core.viewtopic_post_rowset_data']);
@@ -242,6 +243,36 @@ class listener_test extends \phpbb_test_case
 		$this->listener->modify_topic_last_post_time($event, $event_name);
 
 		$this->assertSame([], $event[$data_flag . '_row']);
+	}
+
+	public function test_modify_forum_rows_post_created_transfers_time()
+	{
+		$event = new \phpbb\event\data([
+			'forum_rows'	=> [
+				2 => ['forum_last_post_id' => 10, 'post_created' => 1000],
+			],
+			'parent_id'		=> 2,
+			'row'			=> ['forum_last_post_id' => 10, 'post_created' => 2000],
+		]);
+
+		$this->listener->modify_forum_rows_post_created($event);
+
+		$this->assertSame(2000, $event['forum_rows'][2]['post_created']);
+	}
+
+	public function test_modify_forum_rows_post_created_keeps_other_last_post()
+	{
+		$event = new \phpbb\event\data([
+			'forum_rows'	=> [
+				2 => ['forum_last_post_id' => 10, 'post_created' => 1000],
+			],
+			'parent_id'		=> 2,
+			'row'			=> ['forum_last_post_id' => 11, 'post_created' => 2000],
+		]);
+
+		$this->listener->modify_forum_rows_post_created($event);
+
+		$this->assertSame(1000, $event['forum_rows'][2]['post_created']);
 	}
 
 	public function modify_viewtopic_rowset_data()
@@ -419,6 +450,111 @@ class listener_test extends \phpbb_test_case
 		$this->assertSame($allow_bbcode && $can_flash && $allow_post_flash, $captured[4]);
 		$this->assertSame($allow_post_links, $captured[5]);
 		$this->assertSame('reply', $event['mode']);
+	}
+
+	protected function get_posts_merging_event(&$posted_text, $enable_bbcode, $subject)
+	{
+		$this->config['allow_post_links'] = true;
+		$this->config['allow_post_flash'] = true;
+		$this->config['max_attachments'] = 5;
+
+		$this->request->method('is_set_post')->willReturn(false);
+		$this->auth->method('acl_get')->willReturnCallback(function ($option) {
+			return in_array($option, ['u_posts_merging', 'f_img', 'f_flash'], true);
+		});
+		$this->helper->method('post_needs_approval')->willReturn(false);
+		$this->helper->method('excluded_from_merge')->willReturn(false);
+		$this->helper->method('get_last_post_data')->willReturn([
+			'post_id'				=> 10,
+			'poster_id'				=> 2,
+			'post_edit_locked'		=> 0,
+			'post_visibility'		=> ITEM_APPROVED,
+			'topic_last_post_time'	=> time() - 60,
+			'post_time'				=> time() - 120,
+			'post_text'				=> 'Old post',
+			'post_subject'			=> 'Old subject',
+			'topic_first_post_id'	=> 1,
+			'topic_last_post_id'	=> 10,
+			'topic_posts_approved'	=> 1,
+			'topic_posts_unapproved'	=> 0,
+			'topic_posts_softdeleted'	=> 0,
+			'topic_visibility'		=> ITEM_APPROVED,
+			'topic_type'			=> 0,
+			'topic_time_limit'		=> 0,
+			'topic_status'			=> 0,
+			'icon_id'				=> 0,
+			'enable_indexing'		=> 1,
+			'post_created'			=> 0,
+			'bbcode_uid'			=> '',
+			'bbcode_bitfield'		=> '',
+			'topic_id'				=> 3,
+			'forum_id'				=> 2,
+			'topic_title'			=> 'Old subject',
+			'topic_attachment'		=> 0,
+			'post_attachment'		=> 0,
+		]);
+		$this->helper->method('count_post_attachments')->willReturn(0);
+		$this->helper->method('prepare_text_for_merge')->willReturnCallback(function ($data) {
+			return isset($data['message']) ? $data['message'] : $data['post_text'];
+		});
+		$this->helper->method('get_time_interval')->willReturn(new \DateInterval('PT1M'));
+		$this->separator->method('get_effective_language')->willReturn('en');
+		$this->separator->method('get_template')->willReturn('[size=85][color=green]Added after {TIME}[/color][/size]');
+		$this->separator->method('render')->willReturn("[size=85][color=green]Added after:[/color][/size]\n");
+		$this->language->method('lang')->willReturnCallback(function ($lang_key, ...$args) {
+			return '[size=85][color=green]' . implode('', $args) . "[/color][/size]\n";
+		});
+		$this->helper->expects($this->once())
+			->method('prepare_text_for_storage')
+			->willReturnCallback(function (&$text) use (&$posted_text) {
+				$posted_text = $text;
+
+				return [];
+			});
+
+		return new \phpbb\event\data([
+			'mode'			=> 'reply',
+			'subject'		=> $subject,
+			'topic_type'	=> 0,
+			'data'			=> [
+				'forum_id'		=> 2,
+				'topic_id'		=> 3,
+				'enable_bbcode'	=> $enable_bbcode,
+				'enable_urls'	=> true,
+				'enable_smilies'	=> true,
+				'post_subject'	=> 'Old subject',
+				'message'		=> 'New post',
+			],
+		]);
+	}
+
+	public function test_posts_merging_removes_separator_bbcode_when_bbcode_disabled()
+	{
+		$posted_text = '';
+		$event = $this->get_posts_merging_event($posted_text, false, 'Other subject');
+
+		$this->listener->posts_merging($event);
+
+		$this->assertSame('edit', $event['mode']);
+		$this->assertStringContainsString('Added after:', $posted_text);
+		$this->assertStringContainsString('Other subject', $posted_text);
+		$this->assertStringContainsString('New post', $posted_text);
+		$this->assertStringNotContainsString('[size=85]', $posted_text);
+		$this->assertStringNotContainsString('[color=green]', $posted_text);
+		$this->assertStringNotContainsString('[/color]', $posted_text);
+	}
+
+	public function test_posts_merging_decodes_html_entities_in_subject()
+	{
+		$posted_text = '';
+		$event = $this->get_posts_merging_event($posted_text, true, 'Party &amp; &#127881;');
+
+		$this->listener->posts_merging($event);
+
+		$this->assertSame('edit', $event['mode']);
+		$this->assertStringContainsString("Party & \u{1F389}", $posted_text);
+		$this->assertStringNotContainsString('&#127881;', $posted_text);
+		$this->assertStringContainsString('[size=85][color=green]', $posted_text);
 	}
 
 	public function test_get_posts_merging_option()

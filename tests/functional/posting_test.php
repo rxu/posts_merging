@@ -315,6 +315,46 @@ class posts_merging_test extends \phpbb_functional_test_case
 		$this->assertStringNotContainsString('Added after', $posts[1]['post_text']);
 	}
 
+	public function test_merge_without_bbcode_does_not_show_separator_tags()
+	{
+		$topic = $this->create_topic(2, 'Test merging without BBCode', 'This is the first post.');
+
+		$this->reply_to_topic($topic['topic_id'], 'This is a merged reply without BBCode.', null, [
+			'disable_bbcode' => true,
+		]);
+
+		$posts = $this->get_topic_posts($topic['topic_id']);
+		$this->assertCount(1, $posts);
+		$this->assertStringContainsString('Added after', $posts[0]['post_text']);
+		$this->assertStringNotContainsString('[size=85]', $posts[0]['post_text']);
+		$this->assertStringNotContainsString('[color=green]', $posts[0]['post_text']);
+
+		$crawler = self::request('GET', "viewtopic.php?f=2&t={$topic['topic_id']}&sid={$this->sid}");
+		$content = $crawler->filter('.postbody .content')->text();
+		$this->assertStringContainsString('Added after', $content);
+		$this->assertStringNotContainsString('[size=85]', $content);
+	}
+
+	public function test_merge_decodes_html_entity_in_subject()
+	{
+		$topic = $this->create_topic(2, 'Test merging emoji subject', 'This is the first post.');
+		$this->create_post(2, $topic['topic_id'], 'Re: Test merging emoji subject', 'This is the second post and must not be merged.', [
+			'posts_merging_option' => true,
+		]);
+
+		$this->reply_to_topic($topic['topic_id'], 'This is a merged reply with an emoji subject.', "Party \u{1F389}");
+
+		$posts = $this->get_topic_posts($topic['topic_id']);
+		$this->assertCount(2, $posts);
+		$this->assertStringContainsString('Party <EMOJI seq="1f389"', $posts[1]['post_text']);
+		$this->assertStringNotContainsString('&amp;#127881;', $posts[1]['post_text']);
+
+		$crawler = self::request('GET', "viewtopic.php?f=2&t={$topic['topic_id']}&sid={$this->sid}");
+		$content = $crawler->filter('.postbody .content')->last();
+		$this->assertStringContainsString('alt="' . "\u{1F389}" . '"', $content->html());
+		$this->assertStringNotContainsString('&amp;#127881;', $content->html());
+	}
+
 	public function test_custom_separator_is_used()
 	{
 		$this->set_extension_config_text('postsmerging_separators', json_encode([

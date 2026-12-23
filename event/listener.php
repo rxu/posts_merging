@@ -127,6 +127,7 @@ class listener implements EventSubscriberInterface
 			'core.delete_post_after'					=> 'delete_merged_post_data',
 			'core.delete_posts_after'					=> 'delete_merged_post_data',
 			'core.delete_forum_content_before_query'	=> 'add_postsmerging_table',
+			'core.display_forums_modify_forum_rows'		=> 'modify_forum_rows_post_created',
 			'core.display_forums_modify_sql'			=> 'modify_sql',
 			'core.display_forums_modify_template_vars'	=> 'modify_topic_last_post_time',
 			'core.modify_submit_post_data'				=> ['posts_merging', -5],
@@ -234,8 +235,14 @@ class listener implements EventSubscriberInterface
 			// Merge subject
 			if (!empty($subject) && $subject != $merge_post_data['post_subject'] && $merge_post_data['post_id'] != $merge_post_data['topic_first_post_id'])
 			{
-				$merge_subject = htmlspecialchars_decode($subject, ENT_COMPAT);
+				$merge_subject = html_entity_decode($subject, ENT_COMPAT, 'UTF-8');
 				$separator .= $this->language->lang('MERGE_SUBJECT', $merge_subject);
+			}
+
+			// When BBCode is disabled the separator tags must not be shown as text
+			if (!$data['enable_bbcode'])
+			{
+				$separator = preg_replace('#\[/?[a-z*]+(?:=[^\]]*)?\]#i', '', $separator);
 			}
 
 			// Merge posts
@@ -560,6 +567,25 @@ class listener implements EventSubscriberInterface
 				topic_id = ' . (int) $event['topic_id'] . '
 			WHERE ' . $this->db->sql_in_set('post_id', $post_ids);
 		$this->db->sql_query($sql);
+	}
+
+	/**
+	 * Use the original creation time of a subforum last post for its parent forum.
+	 *
+	 * @param \phpbb\event\data	$event	Event object
+	 */
+	public function modify_forum_rows_post_created($event)
+	{
+		$forum_rows = $event['forum_rows'];
+		$parent_id = $event['parent_id'];
+		$row = $event['row'];
+
+		if (isset($forum_rows[$parent_id]['forum_last_post_id'])
+			&& $forum_rows[$parent_id]['forum_last_post_id'] == $row['forum_last_post_id'])
+		{
+			$forum_rows[$parent_id]['post_created'] = $row['post_created'];
+			$event['forum_rows'] = $forum_rows;
+		}
 	}
 
 	/**
