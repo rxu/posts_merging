@@ -252,8 +252,11 @@ class listener implements EventSubscriberInterface
 				$merge_post_data['bbcode_uid'],
 				$merge_post_data['bbcode_bitfield'],
 				$data['enable_bbcode'],
-				$data['enable_urls'],
-				$data['enable_smilies']
+				$this->config['allow_post_links'] && $data['enable_urls'],
+				$data['enable_smilies'],
+				$data['enable_bbcode'] && $this->auth->acl_get('f_img', (int) $data['forum_id']),
+				$data['enable_bbcode'] && $this->auth->acl_get('f_flash', (int) $data['forum_id']) && $this->config['allow_post_flash'],
+				(bool) $this->config['allow_post_links']
 			);
 
 			// If $warn_msg is not empty, the merged message does not conform some restrictions

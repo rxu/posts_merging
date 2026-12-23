@@ -325,6 +325,102 @@ class listener_test extends \phpbb_test_case
 			});
 	}
 
+	public function parser_permissions_data()
+	{
+		return [
+			[true, true, true, true, true, true],
+			[true, true, false, true, true, true],
+			[true, false, true, true, true, true],
+			[true, true, true, false, true, true],
+			[true, true, true, true, false, true],
+			[true, true, true, true, true, false],
+			[false, true, true, true, true, true],
+		];
+	}
+
+	/**
+	 * @dataProvider parser_permissions_data
+	 */
+	public function test_posts_merging_passes_parser_permissions($allow_bbcode, $enable_urls, $allow_post_links, $can_img, $can_flash, $allow_post_flash)
+	{
+		$this->config['allow_post_links'] = $allow_post_links;
+		$this->config['allow_post_flash'] = $allow_post_flash;
+		$this->config['max_attachments'] = 5;
+
+		$this->request->method('is_set_post')->willReturn(false);
+		$this->auth->method('acl_get')
+			->willReturnCallback(function ($option) use ($can_img, $can_flash) {
+				switch ($option)
+				{
+					case 'u_posts_merging':
+						return true;
+					case 'f_img':
+						return $can_img;
+					case 'f_flash':
+						return $can_flash;
+					default:
+						return false;
+				}
+			});
+		$this->helper->method('post_needs_approval')->willReturn(false);
+		$this->helper->method('excluded_from_merge')->willReturn(false);
+		$this->helper->method('get_last_post_data')->willReturn([
+			'post_id'				=> 10,
+			'poster_id'				=> 2,
+			'post_edit_locked'		=> 0,
+			'post_visibility'		=> ITEM_APPROVED,
+			'topic_last_post_time'	=> time() - 60,
+			'post_time'				=> time() - 120,
+			'post_text'				=> 'Old post',
+			'post_subject'			=> 'Subject',
+			'topic_first_post_id'	=> 10,
+			'bbcode_uid'			=> '',
+			'bbcode_bitfield'		=> '',
+			'topic_id'				=> 3,
+			'forum_id'				=> 2,
+			'topic_title'			=> 'Subject',
+		]);
+		$this->helper->method('count_post_attachments')->willReturn(0);
+		$this->helper->method('prepare_text_for_merge')->willReturn('Decoded text');
+		$this->helper->method('get_time_interval')->willReturn(new \DateInterval('PT1M'));
+		$this->separator->method('get_effective_language')->willReturn('en');
+		$this->separator->method('get_template')->willReturn('Separator');
+		$this->separator->method('render')->willReturn(' | ');
+
+		$captured = [];
+		$this->helper->expects($this->once())
+			->method('prepare_text_for_storage')
+			->willReturnCallback(function (&$text, &$bbcode_uid, &$bbcode_bitfield, $allow_bbcode_arg, $allow_urls, $allow_smilies, $allow_img, $allow_flash, $allow_url_bbcode) use (&$captured) {
+				$captured = [$allow_bbcode_arg, $allow_urls, $allow_smilies, $allow_img, $allow_flash, $allow_url_bbcode];
+
+				return ['Warning message'];
+			});
+
+		$event = new \phpbb\event\data([
+			'mode'		=> 'reply',
+			'subject'	=> 'Subject',
+			'topic_type'	=> 0,
+			'data'		=> [
+				'forum_id'			=> 2,
+				'topic_id'			=> 3,
+				'enable_bbcode'		=> $allow_bbcode,
+				'enable_urls'		=> $enable_urls,
+				'enable_smilies'	=> true,
+				'post_subject'		=> 'Subject',
+			],
+		]);
+
+		$this->listener->posts_merging($event);
+
+		$this->assertSame($allow_bbcode, $captured[0]);
+		$this->assertSame($allow_post_links && $enable_urls, $captured[1]);
+		$this->assertTrue($captured[2]);
+		$this->assertSame($allow_bbcode && $can_img, $captured[3]);
+		$this->assertSame($allow_bbcode && $can_flash && $allow_post_flash, $captured[4]);
+		$this->assertSame($allow_post_links, $captured[5]);
+		$this->assertSame('reply', $event['mode']);
+	}
+
 	public function test_get_posts_merging_option()
 	{
 		$this->set_merging_option_auth();

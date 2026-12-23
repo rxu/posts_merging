@@ -247,6 +247,74 @@ class posts_merging_test extends \phpbb_functional_test_case
 		$this->assertStringNotContainsString('<r>', $content);
 	}
 
+	public function test_merge_keeps_links_as_text_when_post_links_are_disabled()
+	{
+		$topic = $this->create_topic(2, 'Test disabled post links', 'This is the first test topic posted by the testing framework.');
+
+		$this->set_extension_config('allow_post_links', '0');
+		try
+		{
+			$this->reply_to_topic($topic['topic_id'], 'Open http://example.com/a for details.');
+		}
+		finally
+		{
+			$this->set_extension_config('allow_post_links', '1');
+		}
+
+		$posts = $this->get_topic_posts($topic['topic_id']);
+		$this->assertCount(1, $posts);
+		$this->assertStringContainsString('Open http://example.com/a for details.', $posts[0]['post_text']);
+
+		$crawler = self::request('GET', "viewtopic.php?f=2&t={$topic['topic_id']}&sid={$this->sid}");
+		$content = $crawler->filter('.postbody .content')->last();
+		$this->assertStringContainsString('http://example.com/a', $content->text());
+		$this->assertCount(0, $content->filter('a[href="http://example.com/a"]'));
+	}
+
+	public function test_merge_is_cancelled_when_image_bbcode_is_not_allowed()
+	{
+		$topic = $this->create_topic(2, 'Test disabled image BBCode', 'Look [img]http://example.com/a.png[/img] here.');
+
+		$db = self::get_db();
+		$sql = 'SELECT rd.role_id, rd.auth_option_id, rd.auth_setting
+			FROM ' . ACL_ROLES_DATA_TABLE . ' rd, ' . ACL_ROLES_TABLE . ' r, ' . ACL_OPTIONS_TABLE . ' o
+			WHERE rd.role_id = r.role_id
+				AND rd.auth_option_id = o.auth_option_id
+				AND r.role_name = \'ROLE_FORUM_FULL\'
+				AND o.auth_option = \'f_img\'';
+		$result = $db->sql_query_limit($sql, 1);
+		$role_row = $db->sql_fetchrow($result);
+		$db->sql_freeresult($result);
+		$this->assertNotEmpty($role_row);
+
+		$db->sql_query('UPDATE ' . ACL_ROLES_DATA_TABLE . '
+			SET auth_setting = 0
+			WHERE role_id = ' . (int) $role_row['role_id'] . '
+				AND auth_option_id = ' . (int) $role_row['auth_option_id']);
+		$db->sql_query('UPDATE ' . USERS_TABLE . " SET user_permissions = '' WHERE username = 'admin'");
+		$this->purge_cache();
+
+		try
+		{
+			$this->reply_to_topic($topic['topic_id'], 'This reply must not be merged without the image permission.');
+		}
+		finally
+		{
+			$db->sql_query('UPDATE ' . ACL_ROLES_DATA_TABLE . '
+				SET auth_setting = ' . (int) $role_row['auth_setting'] . '
+				WHERE role_id = ' . (int) $role_row['role_id'] . '
+					AND auth_option_id = ' . (int) $role_row['auth_option_id']);
+			$db->sql_query('UPDATE ' . USERS_TABLE . " SET user_permissions = '' WHERE username = 'admin'");
+			$this->purge_cache();
+		}
+
+		$posts = $this->get_topic_posts($topic['topic_id']);
+		$this->assertCount(2, $posts);
+		$this->assertSame((int) $topic['post_id'], (int) $posts[0]['post_id']);
+		$this->assertStringContainsString('This reply must not be merged without the image permission.', $posts[1]['post_text']);
+		$this->assertStringNotContainsString('Added after', $posts[1]['post_text']);
+	}
+
 	public function test_custom_separator_is_used()
 	{
 		$this->set_extension_config_text('postsmerging_separators', json_encode([

@@ -170,10 +170,13 @@ class helper
 	 * @param bool		$allow_bbcode		Whether BBCode is allowed
 	 * @param bool		$allow_urls			Whether URLs are allowed
 	 * @param bool		$allow_smilies		Whether smilies are allowed
+	 * @param bool		$allow_img			Whether the img BBCode is allowed
+	 * @param bool		$allow_flash		Whether the flash BBCode is allowed
+	 * @param bool		$allow_url_bbcode	Whether the url BBCode is allowed
 	 *
 	 * @return array Warning messages
 	 */
-	public function prepare_text_for_storage(&$text, &$bbcode_uid, &$bbcode_bitfield, $allow_bbcode, $allow_urls, $allow_smilies)
+	public function prepare_text_for_storage(&$text, &$bbcode_uid, &$bbcode_bitfield, $allow_bbcode, $allow_urls, $allow_smilies, $allow_img = true, $allow_flash = true, $allow_url_bbcode = true)
 	{
 		if (!class_exists('parse_message'))
 		{
@@ -181,7 +184,7 @@ class helper
 		}
 
 		$message_parser = new \parse_message($text);
-		$message_parser->parse($allow_bbcode, $allow_urls, $allow_smilies);
+		$message_parser->parse($allow_bbcode, $allow_urls, $allow_smilies, $allow_img, $allow_flash, true, $allow_url_bbcode);
 
 		$text = $message_parser->message;
 		$bbcode_uid = $message_parser->bbcode_uid;
