@@ -132,11 +132,22 @@ the original creation time of old merged posts.
 ### 1. Export the original creation times (optional)
 
 If you want to keep the original dates of old merged posts, export them before
-purging 2.x:
+purging 2.x.
+
+For MySQL, MariaDB, PostgreSQL and SQLite:
 
 ```sql
 CREATE TABLE phpbb_postsmerging_legacy AS
 SELECT post_id, post_created
+FROM phpbb_posts
+WHERE post_created > 0;
+```
+
+For SQL Server:
+
+```sql
+SELECT post_id, post_created
+INTO phpbb_postsmerging_legacy
 FROM phpbb_posts
 WHERE post_created > 0;
 ```
