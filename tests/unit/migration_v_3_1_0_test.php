@@ -87,12 +87,22 @@ class migration_v_3_1_0_test extends \phpbb_database_test_case
 		$this->set_config_text('postsmerging_separators', '{}');
 		$this->set_config_text('postsmerging_separator_text', '');
 		$this->migration->migrate_legacy_separator();
-		$this->assertSame([], $this->get_separator_map());
+		$this->assertSame(['en' => null], $this->get_separator_map());
 
 		$this->set_config_text('postsmerging_separators', '{"de":"custom"}');
 		$this->delete_config_text(['postsmerging_separator_text']);
 		$this->migration->migrate_legacy_separator();
 		$this->assertSame(['de' => 'custom'], $this->get_separator_map());
+
+		$this->set_config_text('postsmerging_separators', '{}');
+		$this->set_config_text('postsmerging_separator_text', 'Добавлено спустя %s:');
+		$this->migration->migrate_legacy_separator();
+		$this->assertSame(['en' => 'Добавлено спустя {TIME}:'], $this->get_separator_map());
+
+		$this->set_config_text('postsmerging_separators', '{}');
+		$this->set_config_text('postsmerging_separator_text', '100%% done %s %%s');
+		$this->migration->migrate_legacy_separator();
+		$this->assertSame(['en' => '100% done {TIME} %s'], $this->get_separator_map());
 
 		$legacy = 'Legacy / separator';
 		$this->set_config_text('postsmerging_separators', '{}');

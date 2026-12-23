@@ -33,7 +33,12 @@
 	}
 
 	function insertColor(color) {
+		var textarea = document.getElementById('postsmerging_separator_text');
+
 		bbfontstyle('[color=#' + color + ']', '[/color]');
+		if (textarea) {
+			textarea.dispatchEvent(new Event('input', { bubbles: true }));
+		}
 		setOpen(false);
 	}
 

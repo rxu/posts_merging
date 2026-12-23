@@ -53,7 +53,10 @@ The 3.x migration performs the following:
 * creates the new `postsmerging` table;
 * creates the new settings (`postsmerging_*`), copying the old values when
   present;
-* copies the old separator text (`posts_merging_separator_text`);
+* copies the old separator text (`posts_merging_separator_text`) into the
+  `postsmerging_separators` JSON map, converting the 2.x printf placeholders
+  (`%s` → `{TIME}`, `%%` → `%`); an empty 2.x separator is kept as "no
+  separator";
 * adds the new permissions (`u_posts_merging`, `u_posts_merging_ignore`) and
   copies role, group and user ACL assignments from the old permissions
   (`u_postsmerging`, `u_postsmerging_ignore`);
@@ -178,7 +181,7 @@ Clear the board cache afterwards.
 | `merge_interval` | `postsmerging_interval` |
 | `merge_no_forums` | `postsmerging_excluded_forums` |
 | `merge_no_topics` | `postsmerging_excluded_topics` |
-| `posts_merging_separator_text` | `postsmerging_separator_text` |
+| `posts_merging_separator_text` | `postsmerging_separators` (JSON map) |
 | `u_postsmerging` | `u_posts_merging` |
 | `u_postsmerging_ignore` | `u_posts_merging_ignore` |
 | `ACP_POSTS_MERGING` | `ACP_POSTS_MERGING_SETTINGS` |

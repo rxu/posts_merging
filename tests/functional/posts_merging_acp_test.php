@@ -268,6 +268,24 @@ class posts_merging_acp_test extends \phpbb_functional_test_case
 
 			$this->assertNotNull($found);
 			$this->assertSame($display_title, $found['topic_title']);
+
+			$query = urlencode("\u{1F389}");
+			self::request('GET', "adm/index.php?sid={$this->sid}&i=-rxu-postsmerging-acp-posts_merging_module&mode=config_posts_merging&action=topic_search&q={$query}", [], false);
+			$data = json_decode(self::$client->getResponse()->getContent(), true);
+
+			$this->assertTrue($data['success']);
+			$found = null;
+			foreach ($data['topics'] as $topic)
+			{
+				if ($topic['topic_id'] === 1)
+				{
+					$found = $topic;
+					break;
+				}
+			}
+
+			$this->assertNotNull($found);
+			$this->assertSame($display_title, $found['topic_title']);
 		}
 		finally
 		{

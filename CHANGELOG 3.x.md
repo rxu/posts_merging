@@ -26,7 +26,9 @@ The first public release of the 3.x series. Compared with 2.1.0:
 - Separator templates support the `{TIME}` and `{L_*}` placeholders and a
   literal `\n` for a line break.
 - The ACP has a searchable picker for excluded topics (by ID or title) with a
-  filter, bulk removal and a clear-all button. The search ignores letter case.
+  filter, bulk removal and a clear-all button. The search ignores letter case
+  (Unicode case folding on MySQL/MariaDB, PostgreSQL and SQL Server; on SQLite
+  only ASCII letters are matched case-insensitively).
 - The excluded forums and topics lists are stored as text, so they are no
   longer limited to 255 characters.
 - Administrators only see forums and topics they can read. Exclusions that

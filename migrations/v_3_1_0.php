@@ -72,24 +72,45 @@ class v_3_1_0 extends \phpbb\db\migration\migration
 	 * Copy the legacy separator text into the default language entry.
 	 *
 	 * The built-in token is left untouched, so every language keeps using its
-	 * own translation from the language pack after the upgrade.
+	 * own translation from the language pack after the upgrade. A legacy
+	 * separator explicitly saved as an empty string disables the separator
+	 * (stored as null), and the 2.x printf placeholders are converted to the
+	 * 3.x template syntax.
 	 *
 	 * @return bool
 	 */
 	public function migrate_legacy_separator()
 	{
 		$legacy = $this->get_config_text(self::LEGACY_KEY);
-		if ($legacy === null || $legacy === '' || $legacy === self::DEFAULT_TEMPLATE)
+		if ($legacy === null || $legacy === self::DEFAULT_TEMPLATE)
 		{
 			return true;
 		}
 
 		$separators = $this->decode_map($this->get_config_text(self::CONFIG_KEY));
-		$separators[$this->get_default_lang()] = $legacy;
+		$separators[$this->get_default_lang()] = ($legacy === '') ? null : $this->convert_legacy_separator($legacy);
 
 		$this->set_config_text(self::CONFIG_KEY, $this->encode_map($separators));
 
 		return true;
+	}
+
+	/**
+	 * Convert a 2.x printf separator template to the 3.x template syntax.
+	 *
+	 * In 2.x `%s` was the time interval and `%%` a literal percent sign.
+	 * Scanning both tokens in one pass keeps `%%s` a literal `%s`.
+	 *
+	 * @param string $template Legacy separator template
+	 *
+	 * @return string
+	 */
+	protected function convert_legacy_separator($template)
+	{
+		return preg_replace_callback('/%%|%s/', function ($matches)
+		{
+			return ($matches[0] === '%%') ? '%' : '{TIME}';
+		}, (string) $template);
 	}
 
 	/**

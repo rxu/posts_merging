@@ -609,7 +609,7 @@ class posts_merging_module
 		{
 			$db = $this->get_db();
 			$is_id = ctype_digit($query);
-			$sql_where = 'LOWER(t.topic_title) ' . $db->sql_like_expression($db->get_any_char() . utf8_strtolower($query) . $db->get_any_char());
+			$sql_where = 'LOWER(t.topic_title) ' . $db->sql_like_expression($db->get_any_char() . utf8_encode_ucr(utf8_strtolower($query)) . $db->get_any_char());
 
 			if ($is_id)
 			{

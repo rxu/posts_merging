@@ -220,6 +220,19 @@
 
 		setMode('custom');
 	});
+
+	var formatButtons = document.getElementById('format-buttons');
+	if (formatButtons) {
+		var markCustom = function (event) {
+			if (event.target.closest('#postsmerging_color_control')) {
+				return;
+			}
+			setMode('custom');
+		};
+
+		formatButtons.addEventListener('click', markCustom);
+		formatButtons.addEventListener('change', markCustom);
+	}
 })();
 </script>
 
