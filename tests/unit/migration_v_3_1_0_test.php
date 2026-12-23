@@ -94,15 +94,23 @@ class migration_v_3_1_0_test extends \phpbb_database_test_case
 		$this->migration->migrate_legacy_separator();
 		$this->assertSame(['de' => 'custom'], $this->get_separator_map());
 
-		$legacy = "Разделитель / separator";
+		$legacy = 'Legacy / separator';
 		$this->set_config_text('postsmerging_separators', '{}');
 		$this->set_config_text('postsmerging_separator_text', $legacy);
 		$this->migration->migrate_legacy_separator();
 		$raw = (string) $this->get_config_text('postsmerging_separators');
+		$this->assertStringNotContainsString('\\/', $raw);
+		$this->assertSame(['en' => $legacy], $this->get_separator_map());
+
+		// Check non-ASCII escaping without relying on the database encoding.
+		$legacy = "Разделитель / separator";
+		$encode_map = new \ReflectionMethod($this->migration, 'encode_map');
+		$encode_map->setAccessible(true);
+		$raw = $encode_map->invoke($this->migration, ['en' => $legacy]);
 		$this->assertStringContainsString('\\u0420', $raw);
 		$this->assertStringNotContainsString('Разделитель', $raw);
-		$this->assertStringContainsString('/', $raw);
-		$this->assertSame(['en' => $legacy], $this->get_separator_map());
+		$this->assertStringNotContainsString('\\/', $raw);
+		$this->assertSame(['en' => $legacy], json_decode($raw, true));
 	}
 
 	public function test_restore_legacy_separator()
