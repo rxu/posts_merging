@@ -360,6 +360,22 @@ class listener implements EventSubscriberInterface
 		$sql_data[POSTS_TABLE]['sql']['post_time'] = $current_time;
 		$sql_data[POSTS_TABLE]['sql']['post_attachment'] = (int) $this->merge_data['post_attachment'];
 
+		// Merging is not an edit by the user, so keep the post edit
+		// metadata and edit counter unchanged.
+		unset(
+			$sql_data[POSTS_TABLE]['sql']['post_edit_time'],
+			$sql_data[POSTS_TABLE]['sql']['post_edit_reason'],
+			$sql_data[POSTS_TABLE]['sql']['post_edit_user']
+		);
+
+		if (isset($sql_data[POSTS_TABLE]['stat']))
+		{
+			$sql_data[POSTS_TABLE]['stat'] = array_values(array_diff(
+				$sql_data[POSTS_TABLE]['stat'],
+				['post_edit_count = post_edit_count + 1']
+			));
+		}
+
 		$sql_data[TOPICS_TABLE]['stat'][] = 'topic_last_post_time = ' . $current_time;
 		$sql_data[TOPICS_TABLE]['stat'][] = 'topic_attachment = ' . $topic_attachment;
 		$sql_data[TOPICS_TABLE]['stat'][] = 'topic_bumped = 0';

@@ -726,6 +726,31 @@ class listener_test extends \phpbb_test_case
 		$this->assertArrayHasKey('topic_title', $sql_data[TOPICS_TABLE]['sql']);
 	}
 
+	public function test_modify_merge_sql_data_keeps_post_edit_metadata()
+	{
+		$this->set_merge_data($this->get_merge_data());
+		$sql_data = $this->get_sql_data();
+		$sql_data[POSTS_TABLE]['sql']['post_edit_time'] = 1900;
+		$sql_data[POSTS_TABLE]['sql']['post_edit_reason'] = 'Reason';
+		$sql_data[POSTS_TABLE]['sql']['post_edit_user'] = 5;
+		$sql_data[POSTS_TABLE]['stat'] = ['post_edit_count = post_edit_count + 1'];
+		$event = new \phpbb\event\data([
+			'sql_data'	=> $sql_data,
+			'post_mode'	=> 'edit_first_post',
+		]);
+
+		$this->helper->expects($this->never())
+			->method('store_original_post_time');
+
+		$this->listener->modify_merge_sql_data($event);
+
+		$sql_data = $event['sql_data'];
+		$this->assertArrayNotHasKey('post_edit_time', $sql_data[POSTS_TABLE]['sql']);
+		$this->assertArrayNotHasKey('post_edit_reason', $sql_data[POSTS_TABLE]['sql']);
+		$this->assertArrayNotHasKey('post_edit_user', $sql_data[POSTS_TABLE]['sql']);
+		$this->assertSame([], $sql_data[POSTS_TABLE]['stat']);
+	}
+
 	public function test_modify_merge_sql_data_edit_first_post()
 	{
 		$this->set_merge_data($this->get_merge_data(false));
