@@ -280,7 +280,8 @@ class migration_v_3_0_1_test extends \phpbb_database_test_case
 	{
 		$sql = 'SELECT ' . $id_column . ', ' . ($second_column ? $second_column . ', ' : '') . 'auth_setting
 			FROM ' . $table . '
-			WHERE auth_option_id = ' . (int) $option_id;
+			WHERE auth_option_id = ' . (int) $option_id . '
+			ORDER BY ' . $id_column . ($second_column ? ', ' . $second_column : '') . ' ASC';
 		$result = $this->db->sql_query($sql);
 		$rows = [];
 		while ($row = $this->db->sql_fetchrow($result))
