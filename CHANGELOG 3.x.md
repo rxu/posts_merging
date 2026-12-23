@@ -4,16 +4,18 @@ This file lists the user-visible changes in the Posts merging 3.x series. The
 3.x series requires **phpBB 3.3.0 or later** and **PHP 7.2 or later**. It
 replaces Posts merging 2.x; boards running phpBB 3.1 or 3.2 should stay on 2.x.
 
-## 3.1.3 — 13 December 2026
+## 3.1.3 — 23 December 2026
 
 The first public release of the 3.x series. Compared with 2.1.0:
 
 ### New features
 
 - Support for phpBB 3.3 and PHP 8.
-- Merged replies go through phpBB's normal post submission, so forum and topic
-  notifications, search indexing, read tracking and topic watch work as they
-  do for a regular reply.
+- Merged replies go through phpBB's normal post submission, so search indexing,
+  read tracking and topic watch work as they do for a regular reply. No
+  notifications are sent for the merged content: the merged post keeps its
+  original `post_id`, and phpBB suppresses repeated notifications for the same
+  post.
 - The posting form has a "Do not merge with previous post" option. It is
   shown to users who have both merging permissions.
 - The separator can be configured separately for every installed language:
